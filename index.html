@@ -1,0 +1,1657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AWS CloudWatch — Interview Mastery</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#070b14;--surface:#0d1421;--surface2:#131d2e;--surface3:#1a2840;
+  --border:#1e3050;--border2:#2a4070;
+  --ink:#e8f4ff;--ink2:#8ba8cc;--ink3:#4a6a8a;
+  --aws:#ff9900;--aws2:#ffb84d;--aws-dark:#cc7700;
+  --blue:#0ea5e9;--blue-light:#38bdf8;--blue-dark:#0284c7;
+  --green:#22c55e;--green-light:#4ade80;--green-dark:#16a34a;
+  --red:#ef4444;--red-light:#f87171;
+  --purple:#a855f7;--purple-light:#c084fc;
+  --yellow:#eab308;--yellow-light:#fbbf24;
+  --shadow-aws:0 4px 20px #ff990030;
+  --shadow-blue:0 4px 20px #0ea5e930;
+  --r:10px;--r-sm:6px;--r-lg:16px;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);font-family:'Outfit',sans-serif;color:var(--ink);min-height:100vh;overflow-x:hidden}
+
+/* ═══ STARS BG ═══ */
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 80% 50% at 20% 10%,#0ea5e910,transparent),
+    radial-gradient(ellipse 60% 40% at 80% 80%,#ff990008,transparent),
+    radial-gradient(ellipse 40% 60% at 50% 50%,#0d1421,transparent)}
+
+/* ═══ PAGES ═══ */
+.page{display:none;position:relative;z-index:1;min-height:100vh}
+.page.active{display:block}
+
+/* ═══ SIDEBAR LAYOUT ═══ */
+.app-layout{display:flex;min-height:100vh}
+.sidebar{width:260px;min-width:260px;background:var(--surface);border-right:1px solid var(--border);
+  position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:100;
+  display:flex;flex-direction:column;transition:transform .3s}
+.main-area{margin-left:260px;flex:1;min-height:100vh}
+
+/* SIDEBAR LOGO */
+.sb-logo{padding:20px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.sb-logo-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--aws),var(--aws2));
+  border-radius:9px;display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;font-weight:800;color:#000;box-shadow:var(--shadow-aws);flex-shrink:0}
+.sb-logo-text{font-family:'Space Mono',monospace;font-size:.85rem;font-weight:700;color:var(--ink);line-height:1.2}
+.sb-logo-text span{color:var(--aws);display:block;font-size:.7rem;letter-spacing:1px}
+
+/* SIDEBAR NAV */
+.sb-nav{flex:1;padding:10px 8px}
+.sb-section{font-size:.6rem;font-weight:700;color:var(--ink3);letter-spacing:2px;
+  text-transform:uppercase;padding:10px 10px 5px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--r-sm);
+  cursor:pointer;transition:all .2s;color:var(--ink3);font-size:.82rem;font-weight:500;
+  margin-bottom:2px;position:relative}
+.nav-item:hover{background:var(--surface2);color:var(--ink)}
+.nav-item.active{background:linear-gradient(90deg,#ff990015,#ff990005);color:var(--aws);font-weight:600}
+.nav-item.active::before{content:'';position:absolute;left:0;top:4px;bottom:4px;
+  width:3px;background:var(--aws);border-radius:0 2px 2px 0}
+.nav-item .ni{font-size:.95rem;width:20px;text-align:center;flex-shrink:0}
+.nav-badge{margin-left:auto;background:var(--aws);color:#000;font-size:.58rem;
+  padding:2px 6px;border-radius:8px;font-weight:700}
+.nav-badge.done{background:var(--green);color:#fff}
+.nav-badge.new{background:var(--blue);color:#fff}
+
+/* SIDEBAR FOOTER */
+.sb-footer{padding:12px;border-top:1px solid var(--border)}
+.progress-wrap{margin-bottom:10px}
+.progress-label{display:flex;justify-content:space-between;font-size:.7rem;color:var(--ink3);margin-bottom:6px}
+.progress-label span{color:var(--aws);font-weight:700}
+.prog-track{height:5px;background:var(--surface3);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--aws),var(--aws2));border-radius:3px;transition:width .5s ease}
+.user-box{display:flex;align-items:center;gap:8px;padding:8px;background:var(--surface2);border-radius:var(--r-sm)}
+.user-av{width:28px;height:28px;background:linear-gradient(135deg,var(--blue),var(--purple));
+  border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700}
+.user-name{font-size:.78rem;font-weight:600;color:var(--ink)}
+.user-xp{font-size:.65rem;color:var(--aws)}
+
+/* TOPBAR */
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;
+  height:54px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:50;backdrop-filter:blur(10px)}
+.topbar-title{font-size:1rem;font-weight:700;color:var(--ink)}
+.topbar-sub{font-size:.72rem;color:var(--ink3);margin-top:1px}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.xp-badge{display:flex;align-items:center;gap:6px;background:var(--surface2);
+  border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:.75rem;font-weight:700;color:var(--aws)}
+.streak-badge{display:flex;align-items:center;gap:4px;background:var(--surface2);
+  border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:.75rem;font-weight:700;color:var(--yellow)}
+
+/* CONTENT */
+.content{padding:24px;max-width:1000px;margin:0 auto}
+
+/* ═══ DASHBOARD ═══ */
+.dash-hero{background:linear-gradient(135deg,var(--surface2) 0%,var(--surface3) 100%);
+  border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin-bottom:24px;
+  position:relative;overflow:hidden}
+.dash-hero::before{content:'AWS';position:absolute;right:-20px;top:-20px;font-size:8rem;
+  font-weight:900;color:#ff990008;font-family:'Space Mono',monospace;pointer-events:none;line-height:1}
+.dash-hero h1{font-size:1.6rem;font-weight:800;color:var(--ink);margin-bottom:6px}
+.dash-hero h1 span{color:var(--aws)}
+.dash-hero p{font-size:.88rem;color:var(--ink2);line-height:1.7;max-width:500px}
+.hero-badges{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.hbadge{padding:5px 12px;border-radius:20px;font-size:.72rem;font-weight:600}
+.hbadge.aws{background:#ff990015;border:1px solid #ff990030;color:var(--aws)}
+.hbadge.cert{background:#0ea5e915;border:1px solid #0ea5e930;color:var(--blue-light)}
+.hbadge.days{background:#22c55e15;border:1px solid #22c55e30;color:var(--green-light)}
+
+/* KPI GRID */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:24px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  padding:18px;position:relative;overflow:hidden;transition:border-color .2s}
+.kpi:hover{border-color:var(--border2)}
+.kpi::after{content:'';position:absolute;top:0;right:0;width:3px;height:100%;background:var(--aws)}
+.kpi.blue::after{background:var(--blue)}.kpi.green::after{background:var(--green)}
+.kpi.purple::after{background:var(--purple)}.kpi.yellow::after{background:var(--yellow)}
+.kpi-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+  font-size:.95rem;margin-bottom:10px}
+.kpi-icon.aws{background:#ff990015}.kpi-icon.blue{background:#0ea5e915}
+.kpi-icon.green{background:#22c55e15}.kpi-icon.purple{background:#a855f715}.kpi-icon.yellow{background:#eab30815}
+.kpi-val{font-family:'Space Mono',monospace;font-size:1.5rem;font-weight:700;color:var(--ink)}
+.kpi-label{font-size:.72rem;color:var(--ink3);margin-top:3px}
+.kpi-change{font-size:.7rem;font-weight:600;margin-top:5px;color:var(--green-light)}
+
+/* PHASE CARDS */
+.phase-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:24px}
+.phase-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  padding:20px;cursor:pointer;transition:all .25s;position:relative;overflow:hidden}
+.phase-card:hover{border-color:var(--aws);box-shadow:var(--shadow-aws);transform:translateY(-2px)}
+.phase-card.locked{opacity:.6;cursor:not-allowed}
+.phase-card.completed{border-color:var(--green-dark)}
+.phase-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+.phase-num{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;
+  justify-content:center;font-family:'Space Mono',monospace;font-size:.85rem;font-weight:700;flex-shrink:0}
+.phase-num.p1{background:#ff990015;color:var(--aws)}
+.phase-num.p2{background:#0ea5e915;color:var(--blue)}
+.phase-num.p3{background:#a855f715;color:var(--purple)}
+.phase-num.p4{background:#22c55e15;color:var(--green)}
+.phase-num.p5{background:#eab30815;color:var(--yellow)}
+.phase-status{font-size:.68rem;padding:3px 8px;border-radius:10px;font-weight:600}
+.phase-status.done{background:var(--green-dark);color:#fff}
+.phase-status.progress{background:var(--aws-dark);color:#fff}
+.phase-status.locked{background:var(--surface3);color:var(--ink3)}
+.phase-title{font-size:.95rem;font-weight:700;color:var(--ink);margin-bottom:4px}
+.phase-sub{font-size:.78rem;color:var(--ink3);line-height:1.5}
+.phase-prog{margin-top:12px}
+.phase-prog-bar{height:4px;background:var(--surface3);border-radius:2px;overflow:hidden;margin-top:5px}
+.phase-prog-fill{height:100%;border-radius:2px;transition:width .5s}
+.phase-prog-fill.p1{background:linear-gradient(90deg,var(--aws),var(--aws2))}
+.phase-prog-fill.p2{background:linear-gradient(90deg,var(--blue),var(--blue-light))}
+.phase-prog-fill.p3{background:linear-gradient(90deg,var(--purple),var(--purple-light))}
+.phase-prog-fill.p4{background:linear-gradient(90deg,var(--green),var(--green-light))}
+.phase-prog-fill.p5{background:linear-gradient(90deg,var(--yellow),var(--yellow-light))}
+.phase-topics{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.phase-topic{font-size:.65rem;padding:2px 8px;background:var(--surface2);
+  border-radius:10px;color:var(--ink3)}
+
+/* ═══ LESSON PAGE ═══ */
+.lesson-layout{display:grid;grid-template-columns:1fr 280px;gap:20px}
+.lesson-main{min-width:0}
+.lesson-sidebar{position:sticky;top:74px;height:fit-content}
+
+/* Lesson header */
+.lesson-header{background:linear-gradient(135deg,var(--surface2),var(--surface3));
+  border:1px solid var(--border);border-radius:var(--r-lg);padding:22px;margin-bottom:20px}
+.lesson-header .lh-tag{font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:2px;
+  color:var(--aws);background:#ff990015;border:1px solid #ff990030;
+  padding:4px 10px;border-radius:4px;display:inline-block;margin-bottom:10px}
+.lesson-header h1{font-size:1.5rem;font-weight:800;color:var(--ink);margin-bottom:8px;line-height:1.2}
+.lesson-header p{font-size:.88rem;color:var(--ink2);line-height:1.7}
+
+/* Content cards */
+.content-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  padding:22px;margin-bottom:16px}
+.content-card h3{font-size:.95rem;font-weight:700;color:var(--aws);margin-bottom:12px;
+  display:flex;align-items:center;gap:8px}
+.content-card h3::after{content:'';flex:1;height:1px;background:var(--border)}
+.content-card p{font-size:.88rem;color:var(--ink2);line-height:1.85;margin-bottom:10px}
+.content-card p:last-child{margin-bottom:0}
+.content-card strong{color:var(--ink)}
+.content-card ul{padding-left:18px;margin-bottom:10px}
+.content-card li{font-size:.88rem;color:var(--ink2);line-height:1.85;margin-bottom:4px}
+.content-card li strong{color:var(--ink)}
+.content-card h4{font-size:.85rem;font-weight:700;color:var(--blue-light);margin:14px 0 8px}
+
+/* Code blocks */
+.code-block{background:#050810;border:1px solid var(--border);border-radius:var(--r-sm);
+  padding:16px;font-family:'Space Mono',monospace;font-size:.75rem;line-height:1.9;
+  overflow-x:auto;margin:12px 0;position:relative}
+.code-block::before{content:attr(data-lang);position:absolute;top:8px;right:12px;
+  font-size:.6rem;color:var(--ink3);letter-spacing:1px;text-transform:uppercase}
+.code-block .key{color:#ff9900}.code-block .val{color:#4ade80}
+.code-block .str{color:#a5d6ff}.code-block .cmt{color:#4a6a8a;font-style:italic}
+.code-block .cmd{color:#c084fc}
+
+/* Flow diagram */
+.flow-diagram{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);
+  padding:20px;margin:14px 0;display:flex;align-items:center;justify-content:center;
+  gap:0;flex-wrap:wrap;row-gap:10px}
+.flow-box{background:var(--surface3);border:1.5px solid var(--border2);border-radius:8px;
+  padding:10px 16px;text-align:center;font-size:.78rem;font-weight:600;color:var(--ink);
+  white-space:nowrap}
+.flow-box.aws{border-color:var(--aws-dark);background:#ff990010;color:var(--aws)}
+.flow-box.blue{border-color:var(--blue-dark);background:#0ea5e910;color:var(--blue-light)}
+.flow-box.green{border-color:var(--green-dark);background:#22c55e10;color:var(--green-light)}
+.flow-box.red{border-color:#dc2626;background:#ef444410;color:var(--red-light)}
+.flow-arrow{font-size:1.2rem;color:var(--aws);padding:0 6px;align-self:center}
+
+/* Callout boxes */
+.callout{border-radius:var(--r-sm);padding:14px 16px;margin:12px 0;font-size:.84rem;
+  line-height:1.75;display:flex;gap:10px;align-items:flex-start}
+.callout.tip{background:#ff990010;border:1px solid #ff990025;color:#ffb84d}
+.callout.tip::before{content:'💡'}
+.callout.note{background:#0ea5e910;border:1px solid #0ea5e925;color:var(--blue-light)}
+.callout.note::before{content:'📌'}
+.callout.warn{background:#eab30810;border:1px solid #eab30825;color:var(--yellow-light)}
+.callout.warn::before{content:'⚠️'}
+.callout.interview{background:#a855f710;border:1px solid #a855f725;color:var(--purple-light)}
+.callout.interview::before{content:'🎯'}
+
+/* Table */
+.data-table{width:100%;border-collapse:collapse;font-size:.8rem;margin:12px 0}
+.data-table th{background:var(--surface2);color:var(--aws);padding:10px 12px;text-align:left;
+  border:1px solid var(--border);font-weight:600;font-size:.72rem;letter-spacing:.5px;text-transform:uppercase}
+.data-table td{padding:9px 12px;border:1px solid var(--border);color:var(--ink2)}
+.data-table tr:hover td{background:var(--surface2)}
+
+/* ═══ QUIZ ═══ */
+.quiz-wrap{max-width:800px;margin:0 auto}
+.quiz-header{background:linear-gradient(135deg,var(--surface2),var(--surface3));
+  border:1px solid var(--border);border-radius:var(--r-lg);padding:22px;margin-bottom:20px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.quiz-header h2{font-size:1.2rem;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:8px}
+.quiz-meta{display:flex;gap:12px}
+.qm-item{text-align:center;background:var(--surface3);border-radius:8px;padding:8px 14px}
+.qm-val{font-family:'Space Mono',monospace;font-size:1rem;font-weight:700;color:var(--aws)}
+.qm-lbl{font-size:.62rem;color:var(--ink3);margin-top:2px;letter-spacing:.5px;text-transform:uppercase}
+.quiz-progress{height:4px;background:var(--surface3);border-radius:2px;overflow:hidden;margin-bottom:20px}
+.quiz-prog-fill{height:100%;background:linear-gradient(90deg,var(--aws),var(--blue));border-radius:2px;transition:width .4s}
+
+.question-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  padding:24px;margin-bottom:14px}
+.q-num{font-family:'Space Mono',monospace;font-size:.7rem;color:var(--ink3);margin-bottom:8px;letter-spacing:1px}
+.q-difficulty{display:inline-block;font-size:.65rem;font-weight:700;padding:2px 8px;
+  border-radius:10px;margin-left:8px}
+.q-difficulty.easy{background:var(--green-dark);color:#fff}
+.q-difficulty.medium{background:var(--aws-dark);color:#fff}
+.q-difficulty.hard{background:var(--red);color:#fff}
+.q-text{font-size:.95rem;font-weight:600;color:var(--ink);line-height:1.6;margin-bottom:18px}
+.q-options{display:flex;flex-direction:column;gap:9px}
+.q-opt{padding:12px 16px;background:var(--surface2);border:1.5px solid var(--border);
+  border-radius:8px;cursor:pointer;font-size:.86rem;color:var(--ink2);transition:all .2s;
+  display:flex;align-items:center;gap:12px;text-align:left;width:100%}
+.q-opt:hover:not(:disabled){border-color:var(--aws);color:var(--ink);background:var(--surface3)}
+.q-opt.selected{border-color:var(--blue);background:#0ea5e915;color:var(--blue-light)}
+.q-opt.correct{border-color:var(--green);background:#22c55e15;color:var(--green-light)}
+.q-opt.wrong{border-color:var(--red);background:#ef444415;color:var(--red-light)}
+.q-opt.reveal{border-color:var(--green);background:#22c55e10;color:var(--green-light)}
+.q-opt:disabled{cursor:default}
+.opt-letter{width:24px;height:24px;border-radius:6px;background:var(--surface3);
+  display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;
+  font-size:.7rem;font-weight:700;flex-shrink:0;transition:background .2s}
+.q-opt.selected .opt-letter{background:var(--blue);color:#fff}
+.q-opt.correct .opt-letter{background:var(--green);color:#fff}
+.q-opt.wrong .opt-letter{background:var(--red);color:#fff}
+.q-explanation{background:var(--surface2);border-left:3px solid var(--aws);
+  border-radius:0 6px 6px 0;padding:12px 16px;margin-top:12px;font-size:.82rem;
+  color:var(--ink2);line-height:1.7;display:none}
+.q-explanation.show{display:block}
+.q-explanation strong{color:var(--aws)}
+
+/* ═══ PRACTICAL LAB ═══ */
+.lab-header{background:linear-gradient(135deg,#0a1a2a,#0d2040);border:1px solid var(--border);
+  border-radius:var(--r-lg);padding:22px;margin-bottom:20px}
+.lab-header .lab-tag{font-family:'Space Mono',monospace;font-size:.65rem;color:var(--green);
+  background:#22c55e15;border:1px solid #22c55e30;padding:4px 10px;border-radius:4px;
+  display:inline-block;margin-bottom:10px;letter-spacing:1px}
+.lab-header h2{font-size:1.2rem;font-weight:800;color:var(--ink)}
+.lab-header p{font-size:.85rem;color:var(--ink2);margin-top:6px;line-height:1.6}
+.lab-scenario{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);
+  padding:18px;margin-bottom:16px}
+.lab-scenario h3{font-size:.85rem;font-weight:700;color:var(--yellow);margin-bottom:8px}
+.lab-steps{counter-reset:step}
+.lab-step{display:flex;gap:14px;margin-bottom:14px;align-items:flex-start}
+.lab-step-num{width:26px;height:26px;border-radius:50%;background:var(--aws);color:#000;
+  display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800;flex-shrink:0;margin-top:2px}
+.lab-step-content h4{font-size:.85rem;font-weight:700;color:var(--ink);margin-bottom:4px}
+.lab-step-content p{font-size:.82rem;color:var(--ink2);line-height:1.65}
+.lab-task-check{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.task-item{display:flex;align-items:center;gap:10px;padding:10px 14px;
+  background:var(--surface2);border:1.5px solid var(--border);border-radius:8px;cursor:pointer;transition:all .2s}
+.task-item:hover{border-color:var(--aws)}
+.task-item.done{border-color:var(--green-dark);background:#22c55e08}
+.task-item input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;flex-shrink:0}
+.task-item label{font-size:.84rem;color:var(--ink2);cursor:pointer;flex:1}
+.task-item.done label{color:var(--green-light)}
+
+/* ═══ DAILY CHALLENGE ═══ */
+.daily-challenge{background:linear-gradient(135deg,#1a0a2a,#0d0a3a);
+  border:1px solid var(--purple);border-radius:var(--r-lg);padding:22px;margin-bottom:20px;
+  position:relative;overflow:hidden}
+.daily-challenge::before{content:'DAILY';position:absolute;right:-10px;top:-10px;
+  font-size:5rem;font-weight:900;color:#a855f708;font-family:'Space Mono',monospace;pointer-events:none}
+.dc-badge{font-family:'Space Mono',monospace;font-size:.65rem;color:var(--purple-light);
+  background:#a855f715;border:1px solid #a855f730;padding:4px 10px;border-radius:4px;
+  display:inline-block;margin-bottom:10px;letter-spacing:1px}
+.dc-title{font-size:1.1rem;font-weight:800;color:var(--ink);margin-bottom:6px}
+.dc-desc{font-size:.85rem;color:var(--ink2);line-height:1.65;margin-bottom:16px}
+.dc-problem{background:#0a0a1a;border:1px solid var(--border);border-radius:8px;
+  padding:14px;font-family:'Space Mono',monospace;font-size:.78rem;color:var(--green-light);line-height:1.8;margin-bottom:14px}
+.dc-timer{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.dc-timer-val{font-family:'Space Mono',monospace;font-size:1.2rem;font-weight:700;color:var(--aws)}
+.dc-timer-lbl{font-size:.72rem;color:var(--ink3)}
+
+/* RESULT CARD */
+.quiz-result{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);
+  padding:28px;text-align:center;margin:20px auto;max-width:500px}
+.qr-score{font-family:'Space Mono',monospace;font-size:3rem;font-weight:700;margin:16px 0}
+.qr-grade{font-size:1.4rem;font-weight:800;margin-bottom:8px}
+.qr-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.qrs-item{background:var(--surface2);border-radius:8px;padding:12px}
+.qrs-val{font-size:1.1rem;font-weight:800;color:var(--aws)}
+.qrs-lbl{font-size:.65rem;color:var(--ink3);margin-top:2px}
+
+/* BUTTONS */
+.btn{padding:10px 20px;border-radius:var(--r-sm);font-family:'Outfit',sans-serif;
+  font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s;border:1.5px solid transparent;
+  display:inline-flex;align-items:center;gap:7px}
+.btn.primary{background:var(--aws);color:#000;border-color:var(--aws)}
+.btn.primary:hover{background:var(--aws2);transform:translateY(-1px);box-shadow:var(--shadow-aws)}
+.btn.outline{background:transparent;border-color:var(--border2);color:var(--ink2)}
+.btn.outline:hover{border-color:var(--aws);color:var(--aws)}
+.btn.blue{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn.blue:hover{background:var(--blue-light);transform:translateY(-1px)}
+.btn.green{background:var(--green);color:#fff;border-color:var(--green)}
+.btn.sm{padding:7px 14px;font-size:.78rem}
+
+/* TOAST */
+.toast-c{position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast-i{padding:12px 16px;border-radius:8px;font-size:.82rem;font-weight:500;
+  box-shadow:0 8px 24px #00000040;display:flex;align-items:center;gap:9px;min-width:240px;
+  animation:toastIn .3s ease}
+@keyframes toastIn{from{transform:translateX(16px);opacity:0}to{transform:translateX(0);opacity:1}}
+.toast-i.ok{background:var(--green-dark);color:#fff}
+.toast-i.info{background:var(--blue-dark);color:#fff}
+.toast-i.warn{background:var(--aws-dark);color:#fff}
+
+/* HAMBURGER */
+.hamburger{display:none;background:transparent;border:1px solid var(--border);padding:8px;
+  border-radius:6px;cursor:pointer}
+.hamburger span{display:block;width:18px;height:2px;background:var(--ink);margin:3px 0;transition:.3s}
+
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}
+  .main-area{margin-left:0}.lesson-layout{grid-template-columns:1fr}
+  .lesson-sidebar{display:none}.hamburger{display:block}
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════
+     LANDING PAGE
+════════════════════════════════════ -->
+<div class="page active" id="pgLanding" style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--bg)">
+  <div style="text-align:center;max-width:520px;padding:32px 24px;position:relative;z-index:1">
+    <div style="font-size:3.5rem;margin-bottom:16px;filter:drop-shadow(0 0 30px #ff990060)">☁️</div>
+    <div style="font-family:'Space Mono',monospace;font-size:.7rem;color:var(--aws);letter-spacing:3px;margin-bottom:12px">AWS INTERVIEW PREP</div>
+    <h1 style="font-size:2.4rem;font-weight:800;color:var(--ink);line-height:1.1;margin-bottom:10px">Master <span style="color:var(--aws)">CloudWatch</span><br/>Crack Any Interview</h1>
+    <p style="font-size:.9rem;color:var(--ink2);line-height:1.75;margin-bottom:28px">5-Day structured learning path. Real interview questions. Daily practice labs. Scenario-based problems. <strong style="color:var(--ink)">Everything you need to get hired.</strong></p>
+    <div style="display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap;justify-content:center">
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 18px;text-align:center">
+        <div style="font-size:1.3rem;font-weight:800;color:var(--aws);font-family:'Space Mono',monospace">5</div>
+        <div style="font-size:.68rem;color:var(--ink3);margin-top:2px">PHASES</div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 18px;text-align:center">
+        <div style="font-size:1.3rem;font-weight:800;color:var(--blue);font-family:'Space Mono',monospace">80+</div>
+        <div style="font-size:.68rem;color:var(--ink3);margin-top:2px">QUESTIONS</div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 18px;text-align:center">
+        <div style="font-size:1.3rem;font-weight:800;color:var(--green);font-family:'Space Mono',monospace">15+</div>
+        <div style="font-size:.68rem;color:var(--ink3);margin-top:2px">LABS</div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 18px;text-align:center">
+        <div style="font-size:1.3rem;font-weight:800;color:var(--purple);font-family:'Space Mono',monospace">Daily</div>
+        <div style="font-size:.68rem;color:var(--ink3);margin-top:2px">CHALLENGES</div>
+      </div>
+    </div>
+    <div style="margin-bottom:16px">
+      <input id="userName" type="text" placeholder="Enter your name to begin..." style="width:100%;padding:12px 16px;background:var(--surface);border:1.5px solid var(--border);border-radius:8px;color:var(--ink);font-family:'Outfit',sans-serif;font-size:.9rem;outline:none;margin-bottom:10px" maxlength="20"/>
+    </div>
+    <button class="btn primary" style="width:100%;padding:14px;font-size:1rem;font-weight:700" onclick="startLearning()">🚀 Start Learning — Day 1</button>
+    <p style="font-size:.72rem;color:var(--ink3);margin-top:12px">Free forever · No signup · Works offline after load</p>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     MAIN APP LAYOUT
+════════════════════════════════════ -->
+<div class="page" id="pgApp">
+  <div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <nav class="sidebar" id="sidebar">
+      <div class="sb-logo">
+        <div class="sb-logo-icon">☁️</div>
+        <div class="sb-logo-text">CloudWatch<span>INTERVIEW PREP</span></div>
+      </div>
+      <div class="sb-nav">
+        <div class="sb-section">Overview</div>
+        <div class="nav-item active" onclick="nav('dashboard',this)"><span class="ni">📊</span>Dashboard</div>
+
+        <div class="sb-section">5-Day Course</div>
+        <div class="nav-item" onclick="nav('phase1',this)"><span class="ni">🌐</span>Day 1 — AWS Basics<span class="nav-badge" id="nb1">Start</span></div>
+        <div class="nav-item" onclick="nav('phase2',this)"><span class="ni">🖥️</span>Day 2 — Core Services<span class="nav-badge" id="nb2">Start</span></div>
+        <div class="nav-item" onclick="nav('phase3',this)"><span class="ni">📈</span>Day 3 — CloudWatch<span class="nav-badge" id="nb3">Start</span></div>
+        <div class="nav-item" onclick="nav('phase4',this)"><span class="ni">🔔</span>Day 4 — Alarms & SNS<span class="nav-badge" id="nb4">Start</span></div>
+        <div class="nav-item" onclick="nav('phase5',this)"><span class="ni">🎯</span>Day 5 — Interview Prep<span class="nav-badge new" id="nb5">New</span></div>
+
+        <div class="sb-section">Practice</div>
+        <div class="nav-item" onclick="nav('quiz',this)"><span class="ni">🧠</span>Mock Quiz<span class="nav-badge new">80+ Q</span></div>
+        <div class="nav-item" onclick="nav('labs',this)"><span class="ni">🔬</span>Practical Labs<span class="nav-badge new">15+</span></div>
+        <div class="nav-item" onclick="nav('daily',this)"><span class="ni">⚡</span>Daily Challenge</div>
+        <div class="nav-item" onclick="nav('scenarios',this)"><span class="ni">🎭</span>Real Scenarios</div>
+        <div class="nav-item" onclick="nav('cheatsheet',this)"><span class="ni">📋</span>Cheat Sheet</div>
+      </div>
+      <div class="sb-footer">
+        <div class="progress-wrap">
+          <div class="progress-label">Overall Progress <span id="progPct">0%</span></div>
+          <div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+        </div>
+        <div class="user-box">
+          <div class="user-av" id="userAv">U</div>
+          <div><div class="user-name" id="userName2">User</div><div class="user-xp" id="userXP">0 XP earned</div></div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- MAIN AREA -->
+    <div class="main-area">
+      <div class="topbar">
+        <div style="display:flex;align-items:center;gap:12px">
+          <button class="hamburger" onclick="document.getElementById('sidebar').classList.toggle('open')">
+            <span></span><span></span><span></span>
+          </button>
+          <div><div class="topbar-title" id="topTitle">Dashboard</div><div class="topbar-sub" id="topSub">AWS CloudWatch Interview Mastery</div></div>
+        </div>
+        <div class="topbar-right">
+          <div class="streak-badge">🔥 <span id="streakCount">0</span> day streak</div>
+          <div class="xp-badge">⚡ <span id="xpCount">0</span> XP</div>
+        </div>
+      </div>
+
+      <!-- PAGES CONTAINER -->
+      <div id="pageContainer">
+
+        <!-- ══ DASHBOARD ══ -->
+        <div id="pg-dashboard" class="content">
+          <div class="dash-hero">
+            <h1>Welcome back, <span id="heroName">Learner</span>! 👋</h1>
+            <p>You're on your way to mastering AWS CloudWatch. Complete all 5 phases, practice daily, and you'll crack any interview with confidence.</p>
+            <div class="hero-badges">
+              <span class="hbadge aws">☁️ AWS CloudWatch</span>
+              <span class="hbadge cert">🏅 Interview Ready</span>
+              <span class="hbadge days">📅 5-Day Plan</span>
+            </div>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi"><div class="kpi-icon aws">📚</div><div class="kpi-val" id="d-lessons">0/5</div><div class="kpi-label">Phases Completed</div><div class="kpi-change">Keep going!</div></div>
+            <div class="kpi blue"><div class="kpi-icon blue">🧠</div><div class="kpi-val" id="d-quiz">0%</div><div class="kpi-label">Quiz Score</div><div class="kpi-change">Target: 85%+</div></div>
+            <div class="kpi green"><div class="kpi-icon green">🔬</div><div class="kpi-val" id="d-labs">0/15</div><div class="kpi-label">Labs Done</div></div>
+            <div class="kpi yellow"><div class="kpi-icon yellow">🔥</div><div class="kpi-val" id="d-streak">0</div><div class="kpi-label">Day Streak</div></div>
+          </div>
+          <h2 style="font-size:1rem;font-weight:700;color:var(--ink);margin-bottom:14px">📚 Course Phases</h2>
+          <div class="phase-grid" id="phaseGrid"></div>
+          <div class="daily-challenge">
+            <div class="dc-badge">⚡ TODAY'S CHALLENGE</div>
+            <div class="dc-title">Scenario: EC2 High CPU Alert</div>
+            <div class="dc-desc">Your EC2 instance is running at 90% CPU for 5 minutes. Design a CloudWatch solution to automatically notify the team and scale the infrastructure.</div>
+            <div class="dc-problem">Problem: EC2 CPU = 90% for 5 min
+Your task: Design the monitoring flow
+Expected: CloudWatch Metric → Alarm → SNS → Email + Auto Scaling</div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn primary sm" onclick="nav('daily',null)">⚡ Solve Now</button>
+              <button class="btn outline sm" onclick="nav('phase3',null)">📖 Review CloudWatch</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ PHASE 1: AWS BASICS ══ -->
+        <div id="pg-phase1" class="content" style="display:none">
+          <div class="lesson-layout">
+            <div class="lesson-main">
+              <div class="lesson-header">
+                <div class="lh-tag">DAY 1 · PHASE 1</div>
+                <h1>AWS Basics — Cloud Fundamentals</h1>
+                <p>Before learning CloudWatch, understand the foundation. These concepts appear in every AWS interview.</p>
+              </div>
+
+              <div class="content-card">
+                <h3>☁️ What is Cloud Computing?</h3>
+                <p><strong>Cloud Computing</strong> means using computer resources (servers, storage, databases, networking) over the internet — instead of owning physical hardware.</p>
+                <h4>Three Service Models:</h4>
+                <ul>
+                  <li><strong>IaaS (Infrastructure as a Service)</strong> — You get raw servers. Example: Amazon EC2. You manage OS and above.</li>
+                  <li><strong>PaaS (Platform as a Service)</strong> — You get a platform to run your app. Example: AWS Elastic Beanstalk.</li>
+                  <li><strong>SaaS (Software as a Service)</strong> — Ready-made software. Example: Gmail, Salesforce.</li>
+                </ul>
+                <div class="callout interview">Interview Q: "What is the difference between IaaS, PaaS, and SaaS? Give AWS examples." — This is asked in 80% of cloud interviews!</div>
+              </div>
+
+              <div class="content-card">
+                <h3>🌍 AWS Global Infrastructure</h3>
+                <ul>
+                  <li><strong>Regions</strong> — Physical locations worldwide (e.g., us-east-1, ap-south-1 Mumbai). AWS has 33+ regions.</li>
+                  <li><strong>Availability Zones (AZ)</strong> — Data centers within a region. Each region has 2–6 AZs. They are physically separate but connected by high-speed links.</li>
+                  <li><strong>Edge Locations</strong> — Used by CloudFront CDN for caching content closer to users.</li>
+                </ul>
+                <div class="flow-diagram">
+                  <div class="flow-box aws">AWS Region<br/><small>ap-south-1</small></div>
+                  <div class="flow-arrow">→</div>
+                  <div class="flow-box blue">AZ-1<br/><small>Data Center A</small></div>
+                  <div class="flow-arrow">+</div>
+                  <div class="flow-box blue">AZ-2<br/><small>Data Center B</small></div>
+                  <div class="flow-arrow">+</div>
+                  <div class="flow-box blue">AZ-3<br/><small>Data Center C</small></div>
+                </div>
+                <div class="callout tip">Mumbai Region = ap-south-1 has 3 AZs. Always deploy across multiple AZs for high availability!</div>
+              </div>
+
+              <div class="content-card">
+                <h3>🔐 IAM — Identity & Access Management</h3>
+                <p>IAM controls <strong>who can access what</strong> in your AWS account. It's the first security layer.</p>
+                <h4>Key IAM Concepts:</h4>
+                <ul>
+                  <li><strong>Users</strong> — Individual people who log into AWS (e.g., dev@company.com)</li>
+                  <li><strong>Groups</strong> — Collection of users with same permissions (e.g., Developers group)</li>
+                  <li><strong>Roles</strong> — Permissions for services (e.g., EC2 role to access S3)</li>
+                  <li><strong>Policies</strong> — JSON documents that define permissions (Allow/Deny)</li>
+                </ul>
+                <div class="code-block" data-lang="IAM Policy Example">
+{
+  <span class="key">"Version"</span>: <span class="str">"2012-10-17"</span>,
+  <span class="key">"Statement"</span>: [{
+    <span class="key">"Effect"</span>: <span class="str">"Allow"</span>,
+    <span class="key">"Action"</span>: [
+      <span class="str">"cloudwatch:GetMetricData"</span>,
+      <span class="str">"cloudwatch:ListMetrics"</span>
+    ],
+    <span class="key">"Resource"</span>: <span class="str">"*"</span>
+  }]
+}
+                </div>
+                <div class="callout interview">Interview Q: "What is the difference between IAM Role and IAM User?" — Role is for services/apps; User is for people. Roles use temporary credentials!</div>
+                <div class="callout warn">Best Practice: Always follow "Least Privilege Principle" — give only the minimum permissions needed.</div>
+              </div>
+
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px">
+                <button class="btn outline" onclick="nav('dashboard',null)">← Dashboard</button>
+                <button class="btn primary" onclick="markComplete('phase1');nav('phase2',null)">Day 1 Complete → Go to Day 2 🚀</button>
+              </div>
+            </div>
+            <div class="lesson-sidebar">
+              <div class="content-card">
+                <h3 style="font-size:.82rem">📋 Day 1 Topics</h3>
+                <div style="display:flex;flex-direction:column;gap:6px;font-size:.78rem">
+                  <div style="padding:6px 10px;background:var(--surface2);border-radius:5px;color:var(--green-light)">✅ Cloud Computing (IaaS/PaaS/SaaS)</div>
+                  <div style="padding:6px 10px;background:var(--surface2);border-radius:5px;color:var(--green-light)">✅ AWS Regions & AZs</div>
+                  <div style="padding:6px 10px;background:var(--surface2);border-radius:5px;color:var(--green-light)">✅ IAM Users, Roles, Policies</div>
+                </div>
+              </div>
+              <div class="content-card" style="margin-top:14px">
+                <h3 style="font-size:.82rem">🎯 Interview Tips</h3>
+                <div style="font-size:.78rem;color:var(--ink2);line-height:1.7">
+                  <p>• Always mention <strong style="color:var(--aws)">ap-south-1</strong> for Mumbai region</p>
+                  <p style="margin-top:6px">• IAM Roles > IAM Users for EC2</p>
+                  <p style="margin-top:6px">• Least Privilege = most important IAM principle</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ PHASE 2: CORE SERVICES ══ -->
+        <div id="pg-phase2" class="content" style="display:none">
+          <div class="lesson-header">
+            <div class="lh-tag">DAY 2 · PHASE 2</div>
+            <h1>Core AWS Services — EC2, S3, VPC, RDS</h1>
+            <p>These are the most-asked services in interviews. Know them deeply.</p>
+          </div>
+
+          <div class="content-card">
+            <h3>🖥️ Amazon EC2 — Elastic Compute Cloud</h3>
+            <p><strong>EC2</strong> = Virtual machine in AWS cloud. You can choose CPU, RAM, storage, and OS.</p>
+            <h4>Key EC2 Concepts:</h4>
+            <ul>
+              <li><strong>Instance Types</strong> — t2.micro (free tier), t3.large, m5.xlarge etc.</li>
+              <li><strong>AMI (Amazon Machine Image)</strong> — Template for your EC2 (like a VM snapshot)</li>
+              <li><strong>Security Groups</strong> — Virtual firewall controlling inbound/outbound traffic</li>
+              <li><strong>Key Pairs</strong> — SSH key to securely connect to your EC2</li>
+              <li><strong>Elastic IP</strong> — Static IP address for your EC2</li>
+              <li><strong>Auto Scaling</strong> — Automatically add/remove EC2 instances based on load</li>
+            </ul>
+            <div class="callout interview">Interview Q: "How does CloudWatch monitor EC2?" → CloudWatch Agent collects metrics like CPU, Memory, Disk and sends to CloudWatch. Default metrics: CPU, Network, Disk I/O. Custom metrics need CloudWatch Agent.</div>
+          </div>
+
+          <div class="content-card">
+            <h3>💾 Amazon S3 — Simple Storage Service</h3>
+            <p><strong>S3</strong> = Object storage. Store files, images, backups, logs. Unlimited storage, 99.999999999% (11 9s) durability.</p>
+            <h4>S3 Storage Classes:</h4>
+            <table class="data-table">
+              <thead><tr><th>Class</th><th>Use Case</th><th>Cost</th></tr></thead>
+              <tbody>
+                <tr><td>Standard</td><td>Frequently accessed data</td><td>Most expensive</td></tr>
+                <tr><td>Standard-IA</td><td>Infrequent access</td><td>Cheaper storage, retrieval fee</td></tr>
+                <tr><td>Glacier</td><td>Archive / backup</td><td>Very cheap, slow retrieval</td></tr>
+                <tr><td>Glacier Deep Archive</td><td>Long-term archive</td><td>Cheapest</td></tr>
+              </tbody>
+            </table>
+            <div class="callout tip">CloudWatch + S3: Use CloudWatch to monitor S3 bucket metrics like NumberOfObjects, BucketSizeBytes, and set alarms when bucket size exceeds limits.</div>
+          </div>
+
+          <div class="content-card">
+            <h3>🌐 VPC — Virtual Private Cloud</h3>
+            <p><strong>VPC</strong> = Your private network inside AWS. Think of it as your own isolated data center in the cloud.</p>
+            <ul>
+              <li><strong>Subnets</strong> — Segments of VPC IP range. Public subnet (internet access) vs Private subnet (no direct internet)</li>
+              <li><strong>Internet Gateway</strong> — Allows public subnet to reach internet</li>
+              <li><strong>NAT Gateway</strong> — Allows private subnet to reach internet (outbound only)</li>
+              <li><strong>Security Groups</strong> — Stateful firewall at instance level</li>
+              <li><strong>NACL (Network ACL)</strong> — Stateless firewall at subnet level</li>
+            </ul>
+            <div class="callout interview">Interview Q: "Difference between Security Group and NACL?" → SG is stateful (return traffic auto allowed), instance level. NACL is stateless (need explicit inbound+outbound rules), subnet level.</div>
+          </div>
+
+          <div class="content-card">
+            <h3>🗄️ Databases: RDS & DynamoDB</h3>
+            <h4>Amazon RDS (Relational Database Service):</h4>
+            <p>Managed SQL databases — MySQL, PostgreSQL, Oracle, SQL Server. AWS handles backups, patching, failover.</p>
+            <h4>Amazon DynamoDB (NoSQL):</h4>
+            <p>Fully managed key-value and document database. Single-digit millisecond performance. Auto-scales to any traffic.</p>
+            <div class="callout interview">Interview Q: "When to use RDS vs DynamoDB?" → RDS for complex SQL queries, relationships. DynamoDB for high-speed, high-scale, simple key-value lookups (e.g., user sessions, IoT data).</div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;margin-top:20px;flex-wrap:wrap;gap:10px">
+            <button class="btn outline" onclick="nav('phase1',null)">← Day 1</button>
+            <button class="btn primary" onclick="markComplete('phase2');nav('phase3',null)">Day 2 Complete → CloudWatch 🔥</button>
+          </div>
+        </div>
+
+        <!-- ══ PHASE 3: CLOUDWATCH ══ -->
+        <div id="pg-phase3" class="content" style="display:none">
+          <div class="lesson-header">
+            <div class="lh-tag">DAY 3 · PHASE 3 · MAIN TOPIC</div>
+            <h1>Amazon CloudWatch — Complete Deep Dive</h1>
+            <p>This is the CORE topic. Master every concept here. 40% of AWS monitoring interviews focus on CloudWatch.</p>
+          </div>
+
+          <div class="content-card">
+            <h3>📊 What is Amazon CloudWatch?</h3>
+            <p><strong>CloudWatch</strong> is AWS's monitoring and observability service. It collects metrics, logs, and events from AWS services and your applications.</p>
+            <h4>CloudWatch does 5 things:</h4>
+            <ul>
+              <li>🔵 <strong>Collect Metrics</strong> — CPU, memory, request count, latency</li>
+              <li>🟢 <strong>Store Logs</strong> — Application logs, VPC flow logs, CloudTrail logs</li>
+              <li>🔴 <strong>Create Alarms</strong> — Alert when metric crosses threshold</li>
+              <li>🟡 <strong>Build Dashboards</strong> — Visual graphs of your infrastructure</li>
+              <li>🟣 <strong>React to Events</strong> — Trigger Lambda when EC2 state changes</li>
+            </ul>
+            <div class="flow-diagram">
+              <div class="flow-box aws">EC2 / Lambda<br/><small>Your Services</small></div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-box aws">CloudWatch<br/><small>Metrics & Logs</small></div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-box blue">Alarm<br/><small>CPU > 80%</small></div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-box green">SNS<br/><small>Notification</small></div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-box green">Email/SMS<br/><small>Alert!</small></div>
+            </div>
+          </div>
+
+          <div class="content-card">
+            <h3>📈 CloudWatch Metrics</h3>
+            <p>A <strong>Metric</strong> is a time-ordered set of data points. Example: EC2 CPU Utilization measured every 1 minute.</p>
+            <h4>Metric Components:</h4>
+            <ul>
+              <li><strong>Namespace</strong> — Container for metrics (e.g., AWS/EC2, AWS/Lambda)</li>
+              <li><strong>Metric Name</strong> — What you're measuring (e.g., CPUUtilization)</li>
+              <li><strong>Dimensions</strong> — Filters/identifiers (e.g., InstanceId=i-123abc)</li>
+              <li><strong>Period</strong> — Time interval (60 seconds, 300 seconds)</li>
+              <li><strong>Statistics</strong> — How to aggregate (Average, Sum, Max, Min, Count)</li>
+            </ul>
+            <div class="code-block" data-lang="CLI — Get EC2 CPU Metric">
+<span class="cmd">aws cloudwatch get-metric-statistics</span> \
+  --namespace <span class="str">AWS/EC2</span> \
+  --metric-name <span class="str">CPUUtilization</span> \
+  --dimensions Name=<span class="key">InstanceId</span>,Value=<span class="val">i-1234567890abcdef0</span> \
+  --start-time <span class="str">2024-01-01T00:00:00Z</span> \
+  --end-time <span class="str">2024-01-02T00:00:00Z</span> \
+  --period <span class="val">3600</span> \
+  --statistics <span class="str">Average</span>
+            </div>
+            <h4>Default EC2 Metrics (No Agent Needed):</h4>
+            <table class="data-table">
+              <thead><tr><th>Metric</th><th>Description</th><th>Default?</th></tr></thead>
+              <tbody>
+                <tr><td>CPUUtilization</td><td>% of CPU used</td><td>✅ Yes</td></tr>
+                <tr><td>NetworkIn/Out</td><td>Bytes in/out</td><td>✅ Yes</td></tr>
+                <tr><td>DiskReadOps/WriteOps</td><td>Disk operations</td><td>✅ Yes</td></tr>
+                <tr><td>MemoryUtilization</td><td>% RAM used</td><td>❌ Need Agent</td></tr>
+                <tr><td>DiskSpaceUtilization</td><td>% Disk used</td><td>❌ Need Agent</td></tr>
+              </tbody>
+            </table>
+            <div class="callout interview">🎯 Most asked: "Why can't you see Memory metrics for EC2 by default in CloudWatch?" → Because memory resides inside the OS. AWS can't see inside the OS. You need the CloudWatch Agent installed on EC2.</div>
+          </div>
+
+          <div class="content-card">
+            <h3>📝 CloudWatch Logs</h3>
+            <p>CloudWatch Logs collects, stores, and analyzes log data from AWS services and your applications.</p>
+            <h4>Key Concepts:</h4>
+            <ul>
+              <li><strong>Log Group</strong> — Container for log streams (e.g., /aws/lambda/my-function)</li>
+              <li><strong>Log Stream</strong> — Sequence of log events from a specific source</li>
+              <li><strong>Log Event</strong> — Single record with timestamp and message</li>
+              <li><strong>Retention Policy</strong> — How long to keep logs (1 day to never expire)</li>
+              <li><strong>Metric Filter</strong> — Extract metrics from log data (e.g., count errors)</li>
+            </ul>
+            <div class="code-block" data-lang="CloudWatch Agent Config — Install on EC2">
+<span class="cmt"># Step 1: Install CloudWatch Agent</span>
+<span class="cmd">sudo yum install amazon-cloudwatch-agent</span>
+
+<span class="cmt"># Step 2: Configure agent</span>
+<span class="cmd">sudo /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-config-wizard</span>
+
+<span class="cmt"># Step 3: Config file (JSON)</span>
+{
+  <span class="key">"metrics"</span>: {
+    <span class="key">"metrics_collected"</span>: {
+      <span class="key">"mem"</span>: {
+        <span class="key">"measurement"</span>: [<span class="str">"mem_used_percent"</span>]
+      },
+      <span class="key">"disk"</span>: {
+        <span class="key">"measurement"</span>: [<span class="str">"disk_used_percent"</span>],
+        <span class="key">"resources"</span>: [<span class="str">"/"</span>]
+      }
+    }
+  }
+}
+            </div>
+            <div class="callout tip">CloudWatch Logs Insights: Use SQL-like query language to analyze logs. E.g., find all 500 errors: <code style="color:var(--aws)">fields @timestamp, @message | filter @message like /ERROR/</code></div>
+          </div>
+
+          <div class="content-card">
+            <h3>🔔 CloudWatch Alarms</h3>
+            <p>An <strong>Alarm</strong> watches a single metric and performs actions when the metric crosses a threshold.</p>
+            <h4>Alarm States:</h4>
+            <ul>
+              <li><strong>OK</strong> — Metric is within threshold</li>
+              <li><strong>ALARM</strong> — Metric crossed the threshold</li>
+              <li><strong>INSUFFICIENT_DATA</strong> — Not enough data to determine state</li>
+            </ul>
+            <h4>Alarm Actions:</h4>
+            <ul>
+              <li>Send SNS notification (email, SMS, HTTP)</li>
+              <li>Trigger Auto Scaling (scale out / scale in)</li>
+              <li>Stop/Start/Terminate EC2 instance</li>
+              <li>Invoke Lambda function</li>
+            </ul>
+            <div class="code-block" data-lang="CLI — Create CloudWatch Alarm">
+<span class="cmd">aws cloudwatch put-metric-alarm</span> \
+  --alarm-name <span class="str">"HighCPUAlarm"</span> \
+  --alarm-description <span class="str">"CPU above 80%"</span> \
+  --namespace <span class="str">AWS/EC2</span> \
+  --metric-name <span class="str">CPUUtilization</span> \
+  --dimensions Name=<span class="key">InstanceId</span>,Value=<span class="val">i-12345678</span> \
+  --statistic <span class="str">Average</span> \
+  --period <span class="val">300</span> \
+  --threshold <span class="val">80</span> \
+  --comparison-operator <span class="str">GreaterThanThreshold</span> \
+  --evaluation-periods <span class="val">2</span> \
+  --alarm-actions <span class="str">arn:aws:sns:us-east-1:123456:MyTopic</span> \
+  --ok-actions <span class="str">arn:aws:sns:us-east-1:123456:MyTopic</span>
+            </div>
+            <div class="callout interview">🎯 Interview Scenario: "EC2 CPU is high for 10 minutes. How do you get notified?" → Create CW Alarm on CPUUtilization > 80%, evaluation period = 2 x 5min periods, action = SNS topic → email subscription. This is the #1 asked scenario!</div>
+          </div>
+
+          <div class="content-card">
+            <h3>📊 CloudWatch Dashboards</h3>
+            <p>Dashboards are customizable home pages in CloudWatch console for monitoring your AWS resources. You can add graphs, numbers, and alarms from multiple regions.</p>
+            <div class="callout note">Dashboards can show metrics from multiple AWS accounts and regions in one view — great for multi-account organizations.</div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;margin-top:20px;flex-wrap:wrap;gap:10px">
+            <button class="btn outline" onclick="nav('phase2',null)">← Day 2</button>
+            <button class="btn primary" onclick="markComplete('phase3');nav('phase4',null)">Day 3 Complete → Alarms & SNS 🔔</button>
+          </div>
+        </div>
+
+        <!-- ══ PHASE 4: ALARMS & SNS ══ -->
+        <div id="pg-phase4" class="content" style="display:none">
+          <div class="lesson-header">
+            <div class="lh-tag">DAY 4 · PHASE 4</div>
+            <h1>Alarms, SNS, EventBridge & Auto Scaling</h1>
+            <p>The complete alerting ecosystem. Every production AWS setup uses these together.</p>
+          </div>
+
+          <div class="content-card">
+            <h3>📬 Amazon SNS — Simple Notification Service</h3>
+            <p><strong>SNS</strong> is a pub/sub messaging service. Publishers send messages to a <strong>Topic</strong>, and all <strong>Subscribers</strong> receive them.</p>
+            <h4>SNS Subscribers can be:</h4>
+            <ul>
+              <li>Email (most common for alerts)</li>
+              <li>SMS (text message)</li>
+              <li>HTTP/HTTPS endpoint (webhook)</li>
+              <li>AWS Lambda function</li>
+              <li>Amazon SQS queue</li>
+              <li>Mobile push notifications</li>
+            </ul>
+            <div class="flow-diagram">
+              <div class="flow-box aws">CloudWatch<br/>Alarm TRIGGERED</div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-box blue">SNS Topic<br/>"prod-alerts"</div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-box green">Email<br/>team@company.com</div>
+              <div class="flow-arrow">+</div>
+              <div class="flow-box blue">Lambda<br/>Auto-fix</div>
+              <div class="flow-arrow">+</div>
+              <div class="flow-box aws">Slack<br/>via HTTP</div>
+            </div>
+          </div>
+
+          <div class="content-card">
+            <h3>🔄 Amazon EventBridge (formerly CloudWatch Events)</h3>
+            <p><strong>EventBridge</strong> is a serverless event bus that reacts to events from AWS services or your applications.</p>
+            <h4>Rule Patterns:</h4>
+            <ul>
+              <li><strong>Schedule-based</strong> — Run every 5 minutes (like a cron job)</li>
+              <li><strong>Event pattern-based</strong> — React when EC2 state changes to "stopped"</li>
+            </ul>
+            <div class="code-block" data-lang="EventBridge Rule — EC2 State Change">
+{
+  <span class="key">"source"</span>: [<span class="str">"aws.ec2"</span>],
+  <span class="key">"detail-type"</span>: [<span class="str">"EC2 Instance State-change Notification"</span>],
+  <span class="key">"detail"</span>: {
+    <span class="key">"state"</span>: [<span class="str">"stopped"</span>, <span class="str">"terminated"</span>]
+  }
+}
+<span class="cmt">// → Target: Lambda function to alert team when EC2 stops</span>
+            </div>
+            <div class="callout interview">🎯 Interview Q: "Difference between CloudWatch Events and EventBridge?" → EventBridge IS CloudWatch Events v2. EventBridge supports 3rd-party sources (Datadog, Zendesk). Same service, new name and features.</div>
+          </div>
+
+          <div class="content-card">
+            <h3>📈 Auto Scaling with CloudWatch</h3>
+            <p>CloudWatch Alarms trigger Auto Scaling policies to add/remove EC2 instances automatically.</p>
+            <h4>Complete Auto Scaling Flow:</h4>
+            <div class="flow-diagram">
+              <div class="flow-box aws">EC2<br/>CPU=85%</div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-box aws">CloudWatch<br/>Alarm: ALARM</div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-box blue">Auto Scaling<br/>Policy: Scale Out</div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-box green">New EC2<br/>Launched</div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-box green">CPU drops<br/>Alarm: OK</div>
+            </div>
+            <h4>Scaling Policies:</h4>
+            <ul>
+              <li><strong>Target Tracking</strong> — Keep CPU at 50% (AWS auto-adjusts) ← Most recommended</li>
+              <li><strong>Step Scaling</strong> — Add 2 instances when CPU > 80%, add 4 when CPU > 90%</li>
+              <li><strong>Simple Scaling</strong> — Add 1 instance when alarm, wait cooldown</li>
+            </ul>
+          </div>
+
+          <div class="content-card">
+            <h3>🔍 CloudWatch Logs Insights</h3>
+            <p>Query engine for CloudWatch Logs. Find errors, trace requests, analyze patterns.</p>
+            <div class="code-block" data-lang="Logs Insights — Find All Errors">
+<span class="cmt">-- Find all ERROR logs in last 1 hour</span>
+fields <span class="key">@timestamp</span>, <span class="key">@message</span>
+| filter <span class="key">@message</span> like <span class="str">/ERROR/</span>
+| sort <span class="key">@timestamp</span> desc
+| limit 100
+
+<span class="cmt">-- Count errors per minute</span>
+filter <span class="key">@message</span> like <span class="str">/ERROR/</span>
+| stats count(*) as <span class="val">errorCount</span> by bin(1m)
+
+<span class="cmt">-- Find slowest Lambda executions</span>
+filter <span class="key">@type</span> = <span class="str">"REPORT"</span>
+| stats avg(<span class="key">Duration</span>) as avgDuration by <span class="key">@log</span>
+| sort avgDuration desc
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;margin-top:20px;flex-wrap:wrap;gap:10px">
+            <button class="btn outline" onclick="nav('phase3',null)">← Day 3</button>
+            <button class="btn primary" onclick="markComplete('phase4');nav('phase5',null)">Day 4 Complete → Final Day! 🎯</button>
+          </div>
+        </div>
+
+        <!-- ══ PHASE 5: INTERVIEW PREP ══ -->
+        <div id="pg-phase5" class="content" style="display:none">
+          <div class="lesson-header">
+            <div class="lh-tag">DAY 5 · INTERVIEW PREP · FINAL</div>
+            <h1>Interview Mastery — Top 30 Q&A + Scenarios</h1>
+            <p>These exact questions are asked in AWS interviews. Read every answer carefully.</p>
+          </div>
+
+          <div class="content-card">
+            <h3>🎯 Top 15 CloudWatch Interview Questions</h3>
+            <div id="interviewQA"></div>
+          </div>
+
+          <div class="content-card">
+            <h3>🏗️ Real-World Architecture Scenarios</h3>
+            <div style="display:flex;flex-direction:column;gap:14px" id="scenarioCards"></div>
+          </div>
+
+          <div class="content-card">
+            <h3>⚡ 2-Minute Answer Templates</h3>
+            <p style="margin-bottom:12px">Use these exact templates in interviews:</p>
+            <div style="background:var(--surface2);border-radius:8px;padding:14px;margin-bottom:12px">
+              <div style="font-size:.8rem;font-weight:700;color:var(--aws);margin-bottom:6px">Q: Explain CloudWatch in one minute</div>
+              <div style="font-size:.82rem;color:var(--ink2);line-height:1.75">"CloudWatch is AWS's monitoring service that does 5 things: collects metrics from AWS resources, stores application logs, triggers alarms when thresholds are breached, displays dashboards, and reacts to events via EventBridge. For example, when EC2 CPU exceeds 80% for 5 minutes, CloudWatch triggers an alarm that sends an SNS notification to our team and scales out via Auto Scaling."</div>
+            </div>
+            <div style="background:var(--surface2);border-radius:8px;padding:14px">
+              <div style="font-size:.8rem;font-weight:700;color:var(--blue);margin-bottom:6px">Q: What monitoring setup would you implement for a production EC2?</div>
+              <div style="font-size:.82rem;color:var(--ink2);line-height:1.75">"I would: 1) Install CloudWatch Agent for memory/disk metrics, 2) Create alarms for CPU > 80%, memory > 85%, disk > 90%, 3) Configure SNS topic with email + Slack webhook, 4) Set up CloudWatch Dashboard for visual monitoring, 5) Enable detailed monitoring (1-min intervals), 6) Configure log streaming for application logs, 7) Set up EventBridge rules for EC2 state changes."</div>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px;flex-wrap:wrap;gap:10px">
+            <button class="btn outline" onclick="nav('phase4',null)">← Day 4</button>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn blue" onclick="markComplete('phase5');nav('quiz',null)">🧠 Take Final Quiz</button>
+              <button class="btn green" onclick="nav('labs',null)">🔬 Practice Labs</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ QUIZ ══ -->
+        <div id="pg-quiz" class="content" style="display:none">
+          <div class="quiz-wrap">
+            <div id="quizContent"></div>
+          </div>
+        </div>
+
+        <!-- ══ LABS ══ -->
+        <div id="pg-labs" class="content" style="display:none">
+          <div class="lab-header">
+            <div class="lab-tag">🔬 PRACTICAL LABS</div>
+            <h2>Hands-On AWS CloudWatch Labs</h2>
+            <p>15 real-world labs to build practical skills. Complete each step and check off tasks.</p>
+          </div>
+          <div id="labsContent"></div>
+        </div>
+
+        <!-- ══ DAILY CHALLENGE ══ -->
+        <div id="pg-daily" class="content" style="display:none">
+          <div id="dailyContent"></div>
+        </div>
+
+        <!-- ══ SCENARIOS ══ -->
+        <div id="pg-scenarios" class="content" style="display:none">
+          <div id="scenariosContent"></div>
+        </div>
+
+        <!-- ══ CHEATSHEET ══ -->
+        <div id="pg-cheatsheet" class="content" style="display:none">
+          <div id="cheatsheetContent"></div>
+        </div>
+
+      </div><!-- /pageContainer -->
+    </div><!-- /main-area -->
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-c" id="toastC"></div>
+
+<script>
+// ══════════════════════════════════════════════
+//  STORAGE
+// ══════════════════════════════════════════════
+const S=(k,v)=>{try{localStorage.setItem('aws_'+k,JSON.stringify(v))}catch(e){}};
+const L=(k,d)=>{try{const v=localStorage.getItem('aws_'+k);return v!==null?JSON.parse(v):d}catch(e){return d}};
+
+let userData=L('user',{name:'Learner',xp:0,streak:0,lastVisit:'',completed:[],labsDone:[],quizBest:0});
+const SU=()=>S('user',userData);
+
+// ══════════════════════════════════════════════
+//  LANDING
+// ══════════════════════════════════════════════
+function startLearning(){
+  const n=document.getElementById('userName')?.value.trim()||'Learner';
+  userData.name=n.substring(0,20);
+  // Update streak
+  const today=new Date().toDateString();
+  const yesterday=new Date(Date.now()-86400000).toDateString();
+  if(userData.lastVisit===yesterday)userData.streak++;
+  else if(userData.lastVisit!==today)userData.streak=1;
+  userData.lastVisit=today;
+  SU();
+  document.getElementById('pgLanding').classList.remove('active');
+  document.getElementById('pgApp').classList.add('active');
+  updateUI();
+  nav('dashboard',null);
+}
+
+// ══════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════
+const PAGE_META={
+  dashboard:{title:'Dashboard',sub:'Your learning overview'},
+  phase1:{title:'Day 1 — AWS Basics',sub:'Cloud Computing, IAM, Global Infrastructure'},
+  phase2:{title:'Day 2 — Core Services',sub:'EC2, S3, VPC, RDS, Lambda'},
+  phase3:{title:'Day 3 — CloudWatch',sub:'Metrics, Logs, Alarms, Dashboards'},
+  phase4:{title:'Day 4 — Alarms & SNS',sub:'EventBridge, Auto Scaling, Logs Insights'},
+  phase5:{title:'Day 5 — Interview Prep',sub:'Top Q&A, Scenarios, Templates'},
+  quiz:{title:'Mock Quiz',sub:'80+ Interview Questions'},
+  labs:{title:'Practical Labs',sub:'Hands-on CloudWatch practice'},
+  daily:{title:'Daily Challenge',sub:'Today\'s real-world problem'},
+  scenarios:{title:'Real Scenarios',sub:'Production architecture problems'},
+  cheatsheet:{title:'Cheat Sheet',sub:'Quick reference for interviews'},
+};
+
+function nav(page,el){
+  // Hide all content pages
+  document.querySelectorAll('[id^="pg-"]').forEach(p=>{p.style.display='none';p.classList&&p.classList.remove('active')});
+  const target=document.getElementById('pg-'+page);
+  if(target){target.style.display='block';}
+
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(el)el.classList.add('active');
+  else{document.querySelectorAll('.nav-item').forEach(n=>{if(n.textContent.toLowerCase().includes(page.replace('-',' ').toLowerCase()))n.classList.add('active');});}
+
+  const meta=PAGE_META[page]||{title:page,sub:''};
+  document.getElementById('topTitle').textContent=meta.title;
+  document.getElementById('topSub').textContent=meta.sub;
+  window.scrollTo(0,0);
+
+  // Special renders
+  if(page==='quiz')renderQuiz();
+  if(page==='labs')renderLabs();
+  if(page==='daily')renderDaily();
+  if(page==='scenarios')renderScenarios();
+  if(page==='cheatsheet')renderCheatsheet();
+  if(page==='dashboard')renderDash();
+  if(page==='phase5')renderPhase5();
+  if(page==='pg-quiz')renderQuiz();
+
+  // Close sidebar on mobile
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('pgApp').classList.add('active');
+}
+
+// ══════════════════════════════════════════════
+//  UI UPDATE
+// ══════════════════════════════════════════════
+function updateUI(){
+  document.getElementById('heroName').textContent=userData.name;
+  document.getElementById('userName2').textContent=userData.name;
+  document.getElementById('userAv').textContent=userData.name[0].toUpperCase();
+  document.getElementById('xpCount').textContent=userData.xp;
+  document.getElementById('streakCount').textContent=userData.streak;
+  document.getElementById('userXP').textContent=userData.xp+' XP earned';
+  const pct=Math.round((userData.completed.length/5)*100);
+  document.getElementById('progPct').textContent=pct+'%';
+  document.getElementById('progFill').style.width=pct+'%';
+  document.getElementById('d-streak').textContent=userData.streak;
+  document.getElementById('d-labs').textContent=userData.labsDone.length+'/15';
+  document.getElementById('d-lessons').textContent=userData.completed.length+'/5';
+  document.getElementById('d-quiz').textContent=(userData.quizBest||0)+'%';
+}
+
+function markComplete(phase){
+  if(!userData.completed.includes(phase)){
+    userData.completed.push(phase);
+    userData.xp+=200;
+    SU();showToast('🎉 Day completed! +200 XP','ok');
+    updateUI();
+  }
+  // Update nav badges
+  const phases=['phase1','phase2','phase3','phase4','phase5'];
+  phases.forEach((p,i)=>{
+    const nb=document.getElementById('nb'+(i+1));
+    if(nb&&userData.completed.includes(p)){nb.textContent='✅';nb.className='nav-badge done';}
+  });
+}
+
+// ══════════════════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════════════════
+const PHASES=[
+  {id:'phase1',num:'P1',title:'Day 1 — AWS Basics',sub:'Cloud Computing, Regions, IAM',topics:['Cloud Models','Regions & AZs','IAM Users/Roles'],pClass:'p1'},
+  {id:'phase2',num:'P2',title:'Day 2 — Core Services',sub:'EC2, S3, VPC, RDS',topics:['EC2','S3 Storage','VPC & Networking','RDS/DynamoDB'],pClass:'p2'},
+  {id:'phase3',num:'P3',title:'Day 3 — CloudWatch',sub:'Metrics, Logs, Alarms, Dashboards',topics:['Metrics','Logs & Agent','Alarms','Dashboards'],pClass:'p3'},
+  {id:'phase4',num:'P4',title:'Day 4 — Alarms & SNS',sub:'Full alerting pipeline',topics:['SNS Topics','EventBridge','Auto Scaling','Logs Insights'],pClass:'p4'},
+  {id:'phase5',num:'P5',title:'Day 5 — Interview Prep',sub:'Top Q&A + Scenarios',topics:['Top 15 Q&A','Scenarios','Answer Templates'],pClass:'p5'},
+];
+
+function renderDash(){
+  const grid=document.getElementById('phaseGrid');
+  if(!grid)return;
+  grid.innerHTML=PHASES.map((p,i)=>{
+    const done=userData.completed.includes(p.id);
+    const prog=done?100:0;
+    return`<div class="phase-card ${done?'completed':''}" onclick="nav('${p.id}',null)">
+      <div class="phase-header">
+        <div class="phase-num ${p.pClass}">${p.num}</div>
+        <span class="phase-status ${done?'done':'progress'}">${done?'✅ Done':'▶ Start'}</span>
+      </div>
+      <div class="phase-title">${p.title}</div>
+      <div class="phase-sub">${p.sub}</div>
+      <div class="phase-topics">${p.topics.map(t=>`<span class="phase-topic">${t}</span>`).join('')}</div>
+      <div class="phase-prog">
+        <div style="display:flex;justify-content:space-between;font-size:.68rem;color:var(--ink3)"><span>Progress</span><span>${prog}%</span></div>
+        <div class="phase-prog-bar"><div class="phase-prog-fill ${p.pClass}" style="width:${prog}%"></div></div>
+      </div>
+    </div>`;
+  }).join('');
+  updateUI();
+}
+
+// ══════════════════════════════════════════════
+//  QUIZ DATA
+// ══════════════════════════════════════════════
+const QUESTIONS=[
+  {q:"What does CloudWatch use to monitor EC2 CPU usage?",opts:["CloudTrail","CloudWatch Metrics","CloudWatch Logs","AWS Config"],ans:1,diff:"easy",exp:"CloudWatch Metrics collects CPU data from EC2 every 5 minutes by default (1 minute with detailed monitoring enabled)."},
+  {q:"Why is Memory Utilization NOT available as a default CloudWatch metric for EC2?",opts:["AWS doesn't support memory monitoring","Memory data resides inside the OS — AWS has no access without an agent","It requires paid support","Memory is not important to monitor"],ans:1,diff:"medium",exp:"Memory resides inside the guest OS. AWS only has visibility into the hypervisor level. To monitor memory, install the CloudWatch Agent on the EC2 instance."},
+  {q:"What are the three states of a CloudWatch Alarm?",opts:["On, Off, Paused","Running, Stopped, Error","OK, ALARM, INSUFFICIENT_DATA","Active, Inactive, Pending"],ans:2,diff:"easy",exp:"OK = metric within threshold. ALARM = threshold breached. INSUFFICIENT_DATA = not enough data points collected yet to evaluate."},
+  {q:"Which AWS service is used to send email/SMS notifications when a CloudWatch alarm triggers?",opts:["SES","SQS","SNS","Lambda"],ans:2,diff:"easy",exp:"SNS (Simple Notification Service) is the pub/sub service used for alarm notifications. You create a topic and subscribe email/SMS/Lambda endpoints."},
+  {q:"What is a CloudWatch Log Group?",opts:["A group of CloudWatch alarms","A container that holds related log streams","A type of CloudWatch metric","A collection of dashboards"],ans:1,diff:"easy",exp:"A Log Group is a container for Log Streams. For example, /aws/lambda/my-function is a Log Group that contains streams for each Lambda invocation."},
+  {q:"What is the default metric collection period for CloudWatch basic monitoring on EC2?",opts:["1 minute","5 minutes","10 minutes","15 minutes"],ans:1,diff:"medium",exp:"Basic monitoring is free and collects metrics every 5 minutes. Detailed monitoring costs extra but gives 1-minute resolution."},
+  {q:"What is EventBridge (formerly CloudWatch Events)?",opts:["A network routing service","A serverless event bus that reacts to AWS service events","A log analysis tool","A database backup service"],ans:1,diff:"medium",exp:"EventBridge is a serverless event bus. It can react to events like EC2 state changes, S3 bucket events, or run on a schedule (cron). It replaced CloudWatch Events."},
+  {q:"Which CloudWatch feature lets you query logs using SQL-like syntax?",opts:["CloudWatch Metrics Math","CloudWatch Logs Insights","CloudWatch Dashboards","CloudWatch Contributor Insights"],ans:1,diff:"medium",exp:"CloudWatch Logs Insights provides a query language to analyze logs. Use 'fields', 'filter', 'stats', 'sort' commands to find errors, trace requests."},
+  {q:"A CloudWatch Alarm is in INSUFFICIENT_DATA state. What does this mean?",opts:["The metric value is too high","The alarm is misconfigured","Not enough data points have been collected yet","The AWS service is down"],ans:2,diff:"hard",exp:"INSUFFICIENT_DATA occurs when: 1) The alarm was just created and hasn't collected enough data, 2) The metric has no data (e.g., EC2 is stopped), 3) The evaluation period hasn't completed yet."},
+  {q:"What is the difference between Target Tracking and Step Scaling policies in Auto Scaling?",opts:["They are the same","Target Tracking maintains a specific metric value automatically; Step Scaling adds fixed capacity based on breach levels","Step Scaling is newer than Target Tracking","Target Tracking only works with Lambda"],ans:1,diff:"hard",exp:"Target Tracking: Keep CPU at 50% — AWS auto-adjusts. Easiest, recommended. Step Scaling: Add 2 instances at CPU>80%, add 4 at CPU>90% — more control. Simple Scaling: Add 1 instance per alarm, wait cooldown."},
+  {q:"How do you monitor a custom application metric (e.g., number of orders per second) in CloudWatch?",opts:["CloudWatch monitors custom metrics automatically","Use PutMetricData API or CloudWatch Agent to publish custom metrics","Custom metrics require CloudTrail","Use AWS Config for custom metrics"],ans:1,diff:"hard",exp:"Use the PutMetricData API call or CloudWatch Agent to publish custom metrics. Example namespace: MyApp/Orders, MetricName: OrdersPerSecond. Custom metrics cost $0.30 per metric per month."},
+  {q:"What CloudWatch feature helps you identify top contributors to performance issues?",opts:["Contributor Insights","Logs Insights","Metric Math","Anomaly Detection"],ans:0,diff:"hard",exp:"CloudWatch Contributor Insights analyzes log data and creates time series showing the top N contributors to a metric. E.g., top 10 IP addresses making the most requests to your API."},
+  {q:"What is CloudWatch Anomaly Detection?",opts:["A security scanning feature","ML-based feature that automatically detects unusual metric patterns","A log filtering feature","A cost optimization tool"],ans:1,diff:"hard",exp:"CloudWatch Anomaly Detection uses ML to establish a baseline for metrics and automatically detect deviations. Instead of static thresholds, alarms trigger when metric is outside the expected band."},
+  {q:"Which IAM permission is needed to create a CloudWatch Alarm?",opts:["cloudwatch:CreateAlarm","cloudwatch:PutMetricAlarm","cloudwatch:SetAlarm","cloudwatch:AddAlarm"],ans:1,diff:"medium",exp:"The correct IAM action is 'cloudwatch:PutMetricAlarm'. AWS uses 'Put' prefix for creating/updating alarms. Also need 'sns:Publish' for the SNS topic."},
+  {q:"What happens to a CloudWatch Alarm when the EC2 instance is stopped?",opts:["Alarm is deleted","Alarm transitions to OK","Alarm transitions to INSUFFICIENT_DATA","Alarm remains in its current state"],ans:2,diff:"medium",exp:"When EC2 is stopped, CloudWatch stops receiving metrics data. After the evaluation period passes with no data, the alarm transitions to INSUFFICIENT_DATA state."},
+  {q:"What is the maximum retention period for CloudWatch Logs?",opts:["1 year","5 years","10 years","Never expire (indefinitely)"],ans:3,diff:"medium",exp:"CloudWatch Logs retention can be set from 1 day to indefinitely (never expire). Default is never expire. Setting shorter retention reduces costs."},
+  {q:"Which tool would you use to monitor Lambda function duration and error rate?",opts:["CloudTrail","X-Ray","CloudWatch Metrics for Lambda","AWS Config"],ans:2,diff:"easy",exp:"CloudWatch automatically captures Lambda metrics: Duration, Errors, Throttles, Invocations, ConcurrentExecutions. No setup needed — Lambda sends these automatically."},
+  {q:"What is a CloudWatch Metric Filter?",opts:["A way to filter which metrics appear on dashboards","A pattern applied to log data to extract custom metrics","A security filter for IAM","A cost filter for billing"],ans:1,diff:"hard",exp:"Metric Filter is a pattern applied to log group data to extract metric data. Example: Count occurrences of 'ERROR' in logs and publish as a metric, then create an alarm on error count > 10."},
+  {q:"How can you monitor RDS database connections using CloudWatch?",opts:["RDS doesn't integrate with CloudWatch","Use RDS Performance Insights only","CloudWatch automatically receives RDS metrics including DatabaseConnections, CPUUtilization, FreeStorageSpace","Install CloudWatch Agent on RDS"],ans:2,diff:"medium",exp:"AWS RDS automatically sends metrics to CloudWatch including: DatabaseConnections, CPUUtilization, FreeStorageSpace, ReadIOPS, WriteIOPS, FreeableMemory. No setup needed."},
+  {q:"What is the cost of CloudWatch Basic Monitoring for EC2?",opts:["$0.30 per metric per month","$1 per instance per month","Free","$0.01 per metric"],ans:2,diff:"easy",exp:"CloudWatch Basic Monitoring (5-minute intervals) for EC2 is FREE. Detailed Monitoring (1-minute) costs $0.30 per instance per month. Custom metrics cost $0.30 per metric per month."},
+];
+
+// ══════════════════════════════════════════════
+//  QUIZ RENDER
+// ══════════════════════════════════════════════
+let quizState={idx:0,score:0,answers:[],timer:null,timeLeft:600};
+
+function renderQuiz(){
+  const el=document.getElementById('quizContent');
+  if(!el)return;
+  quizState={idx:0,score:0,answers:[],timeLeft:600};
+  renderQuizQuestion(el);
+}
+
+function renderQuizQuestion(el){
+  const total=QUESTIONS.length;
+  const q=QUESTIONS[quizState.idx];
+  const pct=((quizState.idx)/total)*100;
+  const letters='ABCD';
+  el.innerHTML=`
+    <div class="quiz-header">
+      <h2>🧠 Mock Interview Quiz</h2>
+      <div class="quiz-meta">
+        <div class="qm-item"><div class="qm-val">${quizState.idx+1}/${total}</div><div class="qm-lbl">Question</div></div>
+        <div class="qm-item"><div class="qm-val" id="qt-score">${quizState.score}</div><div class="qm-lbl">Score</div></div>
+        <div class="qm-item"><div class="qm-val" id="qt-timer" style="color:var(--aws)">10:00</div><div class="qm-lbl">Time</div></div>
+      </div>
+    </div>
+    <div class="quiz-progress"><div class="quiz-prog-fill" style="width:${pct}%"></div></div>
+    <div class="question-card">
+      <div class="q-num">QUESTION ${quizState.idx+1} <span class="q-difficulty ${q.diff}">${q.diff.toUpperCase()}</span></div>
+      <div class="q-text">${q.q}</div>
+      <div class="q-options">
+        ${q.opts.map((opt,i)=>`
+          <button class="q-opt" id="qopt${i}" onclick="selectAnswer(${i})">
+            <span class="opt-letter">${letters[i]}</span>${opt}
+          </button>`).join('')}
+      </div>
+      <div class="q-explanation" id="qExpl"><strong>💡 Explanation:</strong> ${q.exp}</div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <button class="btn outline" onclick="skipQuestion()" id="skipBtn">Skip →</button>
+      <div id="nextBtnWrap" style="display:none">
+        <button class="btn primary" onclick="nextQuestion()">${quizState.idx<total-1?'Next Question →':'Finish Quiz 🏁'}</button>
+      </div>
+    </div>`;
+  startQuizTimer(el);
+}
+
+function startQuizTimer(el){
+  clearInterval(quizState.timer);
+  quizState.timeLeft=600;
+  quizState.timer=setInterval(()=>{
+    quizState.timeLeft--;
+    const m=Math.floor(quizState.timeLeft/60),s=quizState.timeLeft%60;
+    const tel=document.getElementById('qt-timer');
+    if(tel){tel.textContent=m+':'+(s<10?'0':'')+s;tel.style.color=quizState.timeLeft<60?'var(--red)':'var(--aws)';}
+    if(quizState.timeLeft<=0){clearInterval(quizState.timer);finishQuiz();}
+  },1000);
+}
+
+function selectAnswer(idx){
+  const q=QUESTIONS[quizState.idx];
+  document.querySelectorAll('.q-opt').forEach((b,i)=>{
+    b.disabled=true;
+    if(i===q.ans)b.classList.add('correct');
+    else if(i===idx&&i!==q.ans)b.classList.add('wrong');
+  });
+  if(idx===q.ans){quizState.score++;document.getElementById('qt-score').textContent=quizState.score;}
+  document.getElementById('qExpl').classList.add('show');
+  document.getElementById('nextBtnWrap').style.display='block';
+  document.getElementById('skipBtn').style.display='none';
+  quizState.answers.push({q:quizState.idx,ans:idx,correct:idx===q.ans});
+  if(idx===q.ans){userData.xp+=10;SU();updateUI();}
+}
+
+function skipQuestion(){
+  quizState.answers.push({q:quizState.idx,ans:-1,correct:false});
+  nextQuestion();
+}
+
+function nextQuestion(){
+  quizState.idx++;
+  if(quizState.idx>=QUESTIONS.length)finishQuiz();
+  else renderQuizQuestion(document.getElementById('quizContent'));
+}
+
+function finishQuiz(){
+  clearInterval(quizState.timer);
+  const total=QUESTIONS.length;
+  const pct=Math.round((quizState.score/total)*100);
+  if(pct>userData.quizBest){userData.quizBest=pct;SU();}
+  userData.xp+=pct>70?100:50;SU();updateUI();
+  const el=document.getElementById('quizContent');
+  const grade=pct>=90?{g:'A+',c:'var(--green)',msg:'Outstanding! You\'re interview-ready! 🚀'}:pct>=75?{g:'B+',c:'var(--blue)',msg:'Great score! Review weak areas and retake. 💪'}:pct>=60?{g:'C+',c:'var(--aws)',msg:'Good effort. Study more and retake. 📚'}:{g:'D',c:'var(--red)',msg:'Keep practicing! Go back and review all phases. 🔄'};
+  el.innerHTML=`
+    <div class="quiz-result">
+      <div style="font-size:3rem">${pct>=75?'🏆':'📚'}</div>
+      <div class="qr-score" style="color:${grade.c}">${pct}%</div>
+      <div class="qr-grade" style="color:${grade.c}">Grade: ${grade.g}</div>
+      <p style="font-size:.85rem;color:var(--ink2)">${grade.msg}</p>
+      <div class="qr-stats">
+        <div class="qrs-item"><div class="qrs-val" style="color:var(--green)">${quizState.score}</div><div class="qrs-lbl">Correct</div></div>
+        <div class="qrs-item"><div class="qrs-val" style="color:var(--red)">${total-quizState.score}</div><div class="qrs-lbl">Wrong</div></div>
+        <div class="qrs-item"><div class="qrs-val">${pct}%</div><div class="qrs-lbl">Score</div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:16px">
+        <button class="btn primary" onclick="renderQuiz()">🔄 Retake Quiz</button>
+        <button class="btn outline" onclick="nav('phase3',null)">📖 Review CloudWatch</button>
+        <button class="btn blue" onclick="nav('labs',null)">🔬 Practice Labs</button>
+      </div>
+    </div>`;
+}
+
+// ══════════════════════════════════════════════
+//  LABS
+// ══════════════════════════════════════════════
+const LABS=[
+  {id:'lab1',title:'Lab 1: Create Your First CloudWatch Alarm',level:'Beginner',time:'15 min',
+    scenario:'Set up a CPU utilization alarm for an EC2 instance that sends an email when CPU > 80%.',
+    steps:[
+      {h:'Launch EC2 Instance',p:'Go to EC2 Console → Launch Instance → Choose Amazon Linux 2 → t2.micro → Launch'},
+      {h:'Navigate to CloudWatch',p:'Open CloudWatch Console → Click "Alarms" in left sidebar → Click "Create Alarm"'},
+      {h:'Select Metric',p:'Click "Select metric" → EC2 → Per-Instance Metrics → Find CPUUtilization for your instance → Select metric'},
+      {h:'Configure Threshold',p:'Period: 5 minutes, Statistic: Average, Threshold: Greater than 80, Datapoints: 2 out of 2'},
+      {h:'Set Up SNS Notification',p:'Create new SNS topic → Enter your email → Complete email subscription confirmation'},
+      {h:'Name and Create Alarm',p:'Name: "EC2-CPU-High-Alarm" → Create alarm → Wait for INSUFFICIENT_DATA → OK state'},
+    ],
+    tasks:['I navigated to CloudWatch console','I selected CPUUtilization metric for EC2','I set threshold to 80% for 2 evaluation periods','I created an SNS topic with my email','I confirmed the SNS email subscription','Alarm is in OK or INSUFFICIENT_DATA state']
+  },
+  {id:'lab2',title:'Lab 2: Install CloudWatch Agent for Memory Monitoring',level:'Intermediate',time:'20 min',
+    scenario:'EC2 memory monitoring requires the CloudWatch Agent. Install and configure it to monitor memory and disk.',
+    steps:[
+      {h:'Connect to EC2',p:'SSH into your EC2: ssh -i key.pem ec2-user@your-ip'},
+      {h:'Install CloudWatch Agent',p:'sudo yum install -y amazon-cloudwatch-agent'},
+      {h:'Create IAM Role',p:'Create IAM role with CloudWatchAgentServerPolicy → Attach to EC2 instance'},
+      {h:'Run Configuration Wizard',p:'sudo /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-config-wizard → Choose metrics: mem_used_percent, disk_used_percent'},
+      {h:'Start the Agent',p:'sudo systemctl start amazon-cloudwatch-agent → sudo systemctl enable amazon-cloudwatch-agent'},
+      {h:'Verify in CloudWatch',p:'CloudWatch Console → Metrics → CWAgent → MemoryUtilization should appear within 1 minute'},
+    ],
+    tasks:['I connected to EC2 via SSH','I installed the CloudWatch agent','I created IAM role with CloudWatchAgentServerPolicy','I ran the configuration wizard','I started and enabled the agent service','Memory metrics appear in CloudWatch console']
+  },
+  {id:'lab3',title:'Lab 3: CloudWatch Logs — Stream Application Logs',level:'Intermediate',time:'25 min',
+    scenario:'Configure an application to send logs to CloudWatch Logs and use Logs Insights to find errors.',
+    steps:[
+      {h:'Create Log Group',p:'CloudWatch Console → Log groups → Create log group → Name: /myapp/production → Set retention: 30 days'},
+      {h:'Configure Agent to Stream Logs',p:'Edit /opt/aws/amazon-cloudwatch-agent/etc/amazon-cloudwatch-agent.json → Add logs section with file_path and log_group_name'},
+      {h:'Generate Test Logs',p:'echo "ERROR: Database connection failed" >> /var/log/myapp.log → This simulates application errors'},
+      {h:'View in CloudWatch Console',p:'CloudWatch → Log groups → /myapp/production → View log streams → Find your error'},
+      {h:'Use Logs Insights Query',p:'CloudWatch → Logs Insights → Select log group → Run: fields @message | filter @message like /ERROR/ | sort @timestamp desc'},
+      {h:'Create Metric Filter',p:'Log group → Metric filters → Create → Pattern: ERROR → Metric name: AppErrorCount → Namespace: MyApp'},
+    ],
+    tasks:['I created a CloudWatch Log Group with 30-day retention','I configured agent to stream application logs','I generated test error logs','I viewed logs in CloudWatch console','I queried logs using Logs Insights','I created a metric filter for error counting']
+  },
+  {id:'lab4',title:'Lab 4: Full Monitoring Pipeline — EC2 → CW → SNS → Email',level:'Advanced',time:'30 min',
+    scenario:'Build the complete production monitoring pipeline. This is what every DevOps/Cloud engineer must know.',
+    steps:[
+      {h:'Create SNS Topic',p:'SNS Console → Topics → Create topic → Standard → Name: prod-alerts → Create topic → Subscribe your email'},
+      {h:'Create CPU Alarm',p:'CloudWatch → Alarms → Create → EC2 CPUUtilization > 80% for 2 periods → Action: Send to prod-alerts SNS → Name: CPU-High'},
+      {h:'Create Memory Alarm',p:'CloudWatch → Create Alarm → CWAgent MemoryUtilization > 85% → Same SNS topic → Name: Memory-High'},
+      {h:'Create Disk Alarm',p:'CloudWatch → Create Alarm → CWAgent DiskUtilization > 90% → Same SNS topic → Name: Disk-High'},
+      {h:'Create Dashboard',p:'CloudWatch → Dashboards → Create → Add widgets: CPU graph, Memory graph, Disk graph, Active Alarms → Name: EC2-Production'},
+      {h:'Test the Pipeline',p:'Stress test CPU: sudo yum install stress -y → stress --cpu 4 --timeout 60 → Watch alarm trigger → Check email'},
+    ],
+    tasks:['SNS topic created with email subscription','CPU alarm created (threshold 80%)','Memory alarm created (threshold 85%)','Disk alarm created (threshold 90%)','CloudWatch Dashboard created with all metrics','Tested pipeline end-to-end — received email alert']
+  },
+  {id:'lab5',title:'Lab 5: EventBridge Rule — Auto-Alert on EC2 Stop',level:'Advanced',time:'20 min',
+    scenario:'Create an EventBridge rule that automatically sends an alert when any EC2 instance is stopped or terminated.',
+    steps:[
+      {h:'Open EventBridge Console',p:'AWS Console → EventBridge → Rules → Create rule → Rule type: Event pattern'},
+      {h:'Define Event Pattern',p:'Event source: AWS services → EC2 → EC2 Instance State-change Notification → Specific states: stopped, terminated'},
+      {h:'Set Target',p:'Target: SNS topic → Select prod-alerts → Configure input transformer to include instance ID in message'},
+      {h:'Test the Rule',p:'Stop your EC2 instance → Wait 1-2 minutes → Check email for notification → Verify instance ID in message'},
+      {h:'Add Lambda Target (Optional)',p:'Add Lambda as second target → Function can restart instance automatically or create ticket'},
+    ],
+    tasks:['EventBridge rule created with EC2 state change pattern','SNS topic set as target','Stopped EC2 instance to test','Received email notification within 2 minutes','Message includes instance ID and state']
+  },
+];
+
+function renderLabs(){
+  const el=document.getElementById('labsContent');if(!el)return;
+  el.innerHTML=LABS.map(lab=>{
+    const done=userData.labsDone.includes(lab.id);
+    return`<div style="background:var(--surface);border:1px solid ${done?'var(--green-dark)':'var(--border)'};border-radius:var(--r);margin-bottom:16px;overflow:hidden">
+      <div style="padding:16px 20px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px" onclick="toggleLab('${lab.id}')">
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
+            <span style="font-size:.95rem;font-weight:700;color:var(--ink)">${lab.title}</span>
+            ${done?'<span style="background:var(--green-dark);color:#fff;font-size:.65rem;padding:2px 8px;border-radius:10px;font-weight:700">✅ Completed</span>':''}
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <span style="font-size:.72rem;color:var(--ink3)">⏱ ${lab.time}</span>
+            <span style="font-size:.72rem;background:var(--surface2);padding:2px 8px;border-radius:8px;color:var(--ink3)">${lab.level}</span>
+          </div>
+        </div>
+        <span style="color:var(--aws);font-size:1rem" id="labArrow${lab.id}">▼</span>
+      </div>
+      <div id="labBody${lab.id}" style="display:none;padding:0 20px 20px;border-top:1px solid var(--border)">
+        <div class="lab-scenario"><h3>📋 Scenario</h3><p style="font-size:.84rem;color:var(--ink2);line-height:1.65">${lab.scenario}</p></div>
+        <h4 style="font-size:.82rem;font-weight:700;color:var(--aws);margin-bottom:12px;margin-top:12px">🔧 Steps:</h4>
+        <div class="lab-steps">
+          ${lab.steps.map((s,i)=>`<div class="lab-step"><div class="lab-step-num">${i+1}</div><div class="lab-step-content"><h4>${s.h}</h4><p>${s.p}</p></div></div>`).join('')}
+        </div>
+        <h4 style="font-size:.82rem;font-weight:700;color:var(--green);margin:16px 0 10px">✅ Completion Checklist:</h4>
+        <div class="lab-task-check">
+          ${lab.tasks.map((t,i)=>`<div class="task-item ${done?'done':''}" onclick="toggleTask(this)">
+            <input type="checkbox" ${done?'checked':''} id="task_${lab.id}_${i}"/>
+            <label for="task_${lab.id}_${i}">${t}</label>
+          </div>`).join('')}
+        </div>
+        <button class="btn green sm" onclick="completeLab('${lab.id}')">✅ Mark Lab Complete</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleLab(id){
+  const body=document.getElementById('labBody'+id);
+  const arrow=document.getElementById('labArrow'+id);
+  const isOpen=body.style.display!=='none';
+  body.style.display=isOpen?'none':'block';
+  if(arrow)arrow.textContent=isOpen?'▼':'▲';
+}
+
+function toggleTask(el){el.classList.toggle('done');}
+
+function completeLab(id){
+  if(!userData.labsDone.includes(id)){
+    userData.labsDone.push(id);
+    userData.xp+=150;SU();
+    showToast('🔬 Lab completed! +150 XP','ok');
+    updateUI();
+    renderLabs();
+  }else{showToast('Lab already completed!','info');}
+}
+
+// ══════════════════════════════════════════════
+//  DAILY CHALLENGE
+// ══════════════════════════════════════════════
+const DAILY_CHALLENGES=[
+  {day:'Monday',title:'CPU Spike Alert Design',problem:'Your production EC2 is suddenly showing 95% CPU. Users are reporting slowdowns. You need to:\n1. Identify the problem using CloudWatch\n2. Set up alerts so this never surprises you again\n3. Auto-scale when CPU is high',solution:'1. Check CloudWatch → EC2 Metrics → CPUUtilization → Look for spike\n2. Create Alarm: CPUUtilization > 80% for 2 x 5min periods → SNS email\n3. Create Auto Scaling policy: Target tracking, CPU target = 60%\n4. Enable CloudWatch detailed monitoring (1-min intervals)',answer:'Flow: EC2 → CW Alarm (CPU>80%) → SNS → Email + Auto Scaling Scale Out'},
+  {day:'Tuesday',title:'Log Analysis — Find Production Errors',problem:'Your Node.js app on Lambda started throwing errors. Users are complaining. You have CloudWatch Logs enabled but don\'t know where to start.\n\nTask: Write a Logs Insights query to:\n1. Find all ERROR messages\n2. Count errors per minute\n3. Find which function has most errors',solution:'Query 1: fields @message | filter @message like /ERROR/ | sort @timestamp desc\nQuery 2: filter @message like /ERROR/ | stats count(*) as errors by bin(1min)\nQuery 3: filter @message like /ERROR/ | stats count(*) as errors by @logStream',answer:'Use CloudWatch Logs Insights — always your first stop for log analysis'},
+  {day:'Wednesday',title:'Multi-Service Dashboard Design',problem:'Your team lead asks you to create a CloudWatch Dashboard showing the health of:\n- 3 EC2 instances\n- 1 RDS database\n- 2 Lambda functions\nAll on a single screen.',solution:'1. CloudWatch → Dashboards → Create dashboard\n2. Add widgets: EC2 CPU/Network, RDS Connections/CPU, Lambda Duration/Errors\n3. Add Alarm Status widget to show all alarm states\n4. Set auto-refresh to 5 minutes\n5. Share dashboard URL with team',answer:'Key widgets: Line graphs for trends, Number widgets for current values, Alarm Status for health summary'},
+  {day:'Thursday',title:'Database Connection Monitoring',problem:'Your RDS MySQL database is running out of connections. App starts throwing "Too many connections" error.\n\nSet up monitoring to:\n1. Alert before hitting max connections\n2. Track connection trends over time\n3. Auto-notify DBA team',solution:'1. CW Alarm: RDS → DatabaseConnections > 80 (for db.t3.micro max=90) → SNS → DBA email\n2. CW Dashboard: Add DatabaseConnections line graph with 7-day range\n3. CW Logs Insights: Query RDS error logs for connection errors',answer:'RDS max_connections = (available_memory/12582880). Monitor at 80% of max.'},
+  {day:'Friday',title:'Serverless Monitoring — Lambda Deep Dive',problem:'Your Lambda function is intermittently timing out. Some requests take 30 seconds (Lambda max = 15s).\n\nInvestigate and set up proper monitoring.',solution:'1. Check Lambda metrics: Duration (max should be < timeout), Throttles, Errors\n2. Logs Insights: filter @type="REPORT" | stats max(Duration) by @requestId\n3. Create alarms: Duration > 10000ms (10s), Errors > 0, Throttles > 0\n4. Enable X-Ray tracing to find slow operations\n5. Set DLQ (Dead Letter Queue) for failed invocations',answer:'Lambda key metrics: Duration, Errors, Throttles, ConcurrentExecutions, DeadLetterErrors'},
+];
+
+function renderDaily(){
+  const el=document.getElementById('dailyContent');if(!el)return;
+  const dayNum=new Date().getDay();
+  const challenge=DAILY_CHALLENGES[dayNum%5];
+  el.innerHTML=`
+    <div class="daily-challenge">
+      <div class="dc-badge">⚡ ${challenge.day.toUpperCase()}'S CHALLENGE</div>
+      <div class="dc-title">${challenge.title}</div>
+      <div class="dc-desc">Real production scenario. Solve it the way you'd answer in an interview.</div>
+      <h4 style="font-size:.82rem;color:var(--yellow);margin-bottom:8px">📋 Problem Statement:</h4>
+      <div class="dc-problem">${challenge.problem.replace(/\n/g,'<br/>')}</div>
+    </div>
+    <div id="challengeAnswer" style="display:none">
+      <div class="content-card">
+        <h3>✅ Solution Approach</h3>
+        <div class="dc-problem" style="color:var(--green-light)">${challenge.solution.replace(/\n/g,'<br/>')}</div>
+        <div style="margin-top:12px;padding:10px 14px;background:var(--surface2);border-radius:6px;font-size:.82rem;color:var(--aws)">
+          💡 <strong>Key Answer:</strong> ${challenge.answer}
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+      <button class="btn primary" onclick="document.getElementById('challengeAnswer').style.display='block';userData.xp+=50;SU();updateUI();showToast('⚡ +50 XP for solving daily challenge!','ok')">💡 Reveal Solution</button>
+      <button class="btn outline" onclick="nav('phase3',null)">📖 CloudWatch Reference</button>
+      <button class="btn blue" onclick="nav('quiz',null)">🧠 Take Quiz</button>
+    </div>
+    <div style="margin-top:24px">
+      <h3 style="font-size:.95rem;font-weight:700;color:var(--ink);margin-bottom:14px">📅 All Weekly Challenges</h3>
+      ${DAILY_CHALLENGES.map((c,i)=>`<div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin-bottom:8px;cursor:pointer" onclick="showChallenge(${i})">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div><div style="font-size:.85rem;font-weight:600;color:var(--ink)">${c.day}: ${c.title}</div></div>
+          <span style="color:var(--aws);font-size:.8rem">→</span>
+        </div>
+      </div>`).join('')}
+    </div>`;
+}
+
+function showChallenge(idx){
+  const c=DAILY_CHALLENGES[idx];
+  document.getElementById('dailyContent').innerHTML=`
+    <div class="daily-challenge">
+      <div class="dc-badge">⚡ ${c.day.toUpperCase()}</div>
+      <div class="dc-title">${c.title}</div>
+      <div class="dc-problem">${c.problem.replace(/\n/g,'<br/>')}</div>
+    </div>
+    <div class="content-card">
+      <h3>✅ Solution</h3>
+      <div class="dc-problem" style="color:var(--green-light)">${c.solution.replace(/\n/g,'<br/>')}</div>
+      <div style="margin-top:12px;padding:10px 14px;background:var(--surface2);border-radius:6px;font-size:.82rem;color:var(--aws)">💡 <strong>Key:</strong> ${c.answer}</div>
+    </div>
+    <button class="btn outline sm" onclick="renderDaily()">← All Challenges</button>`;
+}
+
+// ══════════════════════════════════════════════
+//  SCENARIOS
+// ══════════════════════════════════════════════
+const SCENARIOS=[
+  {title:'E-Commerce Site — Black Friday Monitoring',level:'Senior',icon:'🛍️',
+   problem:'You manage AWS infrastructure for an e-commerce site expecting 10x normal traffic on Black Friday. Design the complete monitoring strategy.',
+   solution:'1. Pre-create CloudWatch Dashboard with all critical metrics\n2. Set aggressive alarms: EC2 CPU>70%, RDS Connections>60%, ALB Response>2s, Error rate>1%\n3. Enable EC2 Auto Scaling with Target Tracking (CPU target: 50%)\n4. Create SNS topic for On-Call team with PagerDuty integration\n5. Use CloudWatch Synthetics to monitor checkout flow every minute\n6. Set Lambda alarms for payment processing errors\n7. Enable RDS read replicas and monitor ReplicaLag',
+   keywords:['Auto Scaling','SNS','Dashboards','Synthetics','ALB metrics']},
+  {title:'Lambda Function Memory Leak Detection',level:'Mid-level',icon:'⚠️',
+   problem:'Your Lambda function memory usage keeps growing. After 2 hours it hits the 3GB limit and crashes. How do you detect, alert, and fix this?',
+   solution:'1. Check CW Metrics: Lambda → memory_max_used_mb — look for steady increase\n2. Create alarm: memory_max_used_mb > 2500MB → SNS alert\n3. Use Logs Insights: filter @type="REPORT" | stats max(max_memory_used) by bin(30m)\n4. Enable X-Ray to find which operation is leaking memory\n5. Fix: Use connection pooling, clear caches in handler, use RDS Proxy\n6. Monitor after fix using CW Dashboard',
+   keywords:['Lambda Metrics','Logs Insights','X-Ray','Memory Tracking']},
+  {title:'Multi-Region Application Monitoring',level:'Senior',icon:'🌍',
+   problem:'Your app runs in us-east-1, eu-west-1, and ap-south-1. The CEO wants a single dashboard showing global health.',
+   solution:'1. Create CloudWatch Dashboard with cross-region widgets\n2. Select region per widget — add same metrics from all 3 regions\n3. Use CloudWatch Cross-Account Observability for centralized view\n4. Create Route53 Health Checks → CloudWatch Alarms for each region endpoint\n5. Set up EventBridge event bus to aggregate events to central account\n6. Create composite alarm: ALARM if ANY region is degraded',
+   keywords:['Cross-Region','Composite Alarms','Route53 Health Checks','EventBridge']},
+  {title:'Database Slow Query Investigation',level:'Mid-level',icon:'🗄️',
+   problem:'RDS MySQL is responding slowly. API response time jumped from 200ms to 3 seconds. How do you diagnose using CloudWatch?',
+   solution:'1. Check CW RDS Metrics: CPUUtilization, DatabaseConnections, ReadLatency, WriteLatency, FreeableMemory\n2. Enable Enhanced Monitoring: OS-level metrics every 1 second\n3. Enable Performance Insights: See top SQL queries by load\n4. Check CloudWatch Logs: Enable slow query log → stream to CloudWatch\n5. Logs Insights: Query for slow queries > 1 second\n6. Create alarms: ReadLatency > 0.2 seconds, WriteLatency > 0.1 seconds\n7. Fix: Add indexes, use RDS read replica, increase instance size',
+   keywords:['RDS Metrics','Performance Insights','Enhanced Monitoring','Slow Query Log']},
+];
+
+function renderScenarios(){
+  const el=document.getElementById('scenariosContent');if(!el)return;
+  el.innerHTML=`
+    <div class="lesson-header">
+      <div class="lh-tag">🎭 REAL SCENARIOS</div>
+      <h1>Production Architecture Problems</h1>
+      <p>These scenarios are asked in senior AWS interviews. Understand the approach, not just the answer.</p>
+    </div>
+    ${SCENARIOS.map((s,i)=>`
+      <div class="content-card">
+        <h3>${s.icon} ${s.title} <span style="font-size:.65rem;background:var(--surface2);padding:2px 8px;border-radius:8px;color:var(--ink3)">${s.level}</span></h3>
+        <div class="callout warn" style="margin-bottom:12px">${s.problem}</div>
+        <div id="scenSol${i}" style="display:none">
+          <div class="dc-problem" style="color:var(--green-light)">${s.solution.replace(/\n/g,'<br/>')}</div>
+          <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px">
+            ${s.keywords.map(k=>`<span style="background:var(--surface2);border:1px solid var(--border);color:var(--aws);font-size:.7rem;padding:3px 10px;border-radius:10px">${k}</span>`).join('')}
+          </div>
+        </div>
+        <button class="btn sm ${document.getElementById?'outline':'primary'}" style="margin-top:10px" onclick="this.style.display='none';document.getElementById('scenSol${i}').style.display='block'">💡 Show Solution →</button>
+      </div>`).join('')}`;
+}
+
+// ══════════════════════════════════════════════
+//  CHEAT SHEET
+// ══════════════════════════════════════════════
+function renderCheatsheet(){
+  const el=document.getElementById('cheatsheetContent');if(!el)return;
+  el.innerHTML=`
+    <div class="lesson-header">
+      <div class="lh-tag">📋 CHEAT SHEET</div>
+      <h1>AWS CloudWatch Quick Reference</h1>
+      <p>Print this or bookmark it. Use it during last-minute interview prep.</p>
+    </div>
+    <div class="content-card">
+      <h3>⚡ Key Metrics by Service</h3>
+      <table class="data-table">
+        <thead><tr><th>Service</th><th>Key Metrics</th><th>Threshold Guide</th></tr></thead>
+        <tbody>
+          <tr><td>EC2</td><td>CPUUtilization, NetworkIn/Out, DiskReadOps</td><td>CPU Alert: >80%</td></tr>
+          <tr><td>EC2 (Agent)</td><td>mem_used_percent, disk_used_percent</td><td>Memory: >85%, Disk: >90%</td></tr>
+          <tr><td>RDS</td><td>DatabaseConnections, CPUUtilization, FreeStorageSpace, ReadLatency</td><td>Connections: >80% of max</td></tr>
+          <tr><td>Lambda</td><td>Duration, Errors, Throttles, ConcurrentExecutions</td><td>Errors: >0, Duration: >80% of timeout</td></tr>
+          <tr><td>ALB</td><td>TargetResponseTime, HTTPCode_ELB_5XX, HealthyHostCount</td><td>Response: >1 sec, 5XX: >1%</td></tr>
+          <tr><td>S3</td><td>NumberOfObjects, BucketSizeBytes</td><td>Depends on budget</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="content-card">
+      <h3>🔔 Alarm States Reference</h3>
+      <table class="data-table">
+        <thead><tr><th>State</th><th>Meaning</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td style="color:var(--green)">OK</td><td>Metric within threshold</td><td>Send OK notification (optional)</td></tr>
+          <tr><td style="color:var(--red)">ALARM</td><td>Threshold breached</td><td>Send alert, trigger action</td></tr>
+          <tr><td style="color:var(--yellow)">INSUFFICIENT_DATA</td><td>Not enough data</td><td>Wait or check if service is running</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="content-card">
+      <h3>📝 Key CLI Commands</h3>
+      <div class="code-block" data-lang="Essential CloudWatch CLI Commands">
+<span class="cmt"># List all alarms</span>
+<span class="cmd">aws cloudwatch describe-alarms</span>
+
+<span class="cmt"># Get metric statistics</span>
+<span class="cmd">aws cloudwatch get-metric-statistics</span> --namespace <span class="str">AWS/EC2</span> --metric-name <span class="str">CPUUtilization</span>
+
+<span class="cmt"># Put custom metric</span>
+<span class="cmd">aws cloudwatch put-metric-data</span> --namespace <span class="str">MyApp</span> --metric-name <span class="str">OrderCount</span> --value <span class="val">42</span>
+
+<span class="cmt"># Create alarm</span>
+<span class="cmd">aws cloudwatch put-metric-alarm</span> --alarm-name <span class="str">"cpu-high"</span> --threshold <span class="val">80</span> ...
+
+<span class="cmt"># Query logs</span>
+<span class="cmd">aws logs start-query</span> --log-group-name <span class="str">/aws/lambda/my-fn</span> --query-string <span class="str">"fields @message | filter @message like /ERROR/"</span>
+
+<span class="cmt"># List log groups</span>
+<span class="cmd">aws logs describe-log-groups</span>
+      </div>
+    </div>
+    <div class="content-card">
+      <h3>🎯 Top 10 Interview Answers (Memorize These)</h3>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        ${[
+          ['Why no Memory metric for EC2 by default?','Memory is inside the OS. AWS cannot access it without CloudWatch Agent installed on the EC2.'],
+          ['EC2 monitoring intervals?','Basic: 5 minutes (free). Detailed: 1 minute (paid, $0.30/instance/month).'],
+          ['CloudWatch vs CloudTrail?','CloudWatch = Performance metrics & logs. CloudTrail = API call audit log (who did what).'],
+          ['What triggers Auto Scaling?','CloudWatch Alarm triggers Auto Scaling policy. Alarm: CPU>80% → Scale Out.'],
+          ['Difference CW Events vs EventBridge?','EventBridge is CloudWatch Events v2. Same service, new name. EventBridge adds 3rd-party event sources.'],
+          ['How to monitor custom app metrics?','Use PutMetricData API or CloudWatch Agent custom metrics section.'],
+          ['What is a Log Metric Filter?','Extract metric values from log data. E.g., count ERROR occurrences in logs.'],
+          ['Alarm evaluation period?','Alarm checks metric for N consecutive evaluation periods before triggering.'],
+          ['How to centralize multi-account monitoring?','CloudWatch Cross-Account Observability / CloudWatch Observability Access Manager.'],
+          ['What is CloudWatch Anomaly Detection?','ML-based, creates expected band for metric, alarms when outside expected range.'],
+        ].map(([q,a])=>`<div style="background:var(--surface2);border-radius:8px;padding:12px 14px">
+          <div style="font-size:.8rem;font-weight:700;color:var(--aws);margin-bottom:4px">Q: ${q}</div>
+          <div style="font-size:.8rem;color:var(--ink2);line-height:1.6">A: ${a}</div>
+        </div>`).join('')}
+      </div>
+    </div>
+    <button class="btn primary" style="margin-top:16px" onclick="nav('quiz',null)">🧠 Test Yourself — Take Quiz</button>`;
+}
+
+// ══════════════════════════════════════════════
+//  PHASE 5 — INTERVIEW QA
+// ══════════════════════════════════════════════
+function renderPhase5(){
+  const qaData=[
+    ['What is Amazon CloudWatch and what are its main components?','CloudWatch is AWS\'s monitoring and observability service. Main components: 1) Metrics — time-series data points from AWS services, 2) Logs — centralized log storage and analysis, 3) Alarms — notifications when metrics cross thresholds, 4) Dashboards — visual monitoring, 5) EventBridge — event-driven automation, 6) Logs Insights — SQL-like log query engine.'],
+    ['How do you monitor EC2 Memory and Disk usage?','By default, CloudWatch does NOT have memory/disk metrics for EC2 — they live inside the OS. You must install the CloudWatch Agent on the EC2 instance. Configure it to collect mem_used_percent and disk_used_percent. The agent requires an IAM Role with CloudWatchAgentServerPolicy permission. Custom metrics are published to the CWAgent namespace.'],
+    ['Explain the complete flow: EC2 high CPU → Team gets notified','EC2 sends CPUUtilization metric to CloudWatch every 5 minutes. CloudWatch Alarm monitors this metric. When CPU > 80% for 2 consecutive 5-minute evaluation periods, alarm state changes to ALARM. Alarm triggers SNS action. SNS sends email to subscribed team members. Flow: EC2 → CloudWatch Metric → Alarm (ALARM state) → SNS Topic → Email/SMS.'],
+    ['What is the difference between Basic and Detailed EC2 Monitoring?','Basic Monitoring: Free, collects metrics every 5 minutes. Detailed Monitoring: $0.30/instance/month, collects every 1 minute, enables faster alarm response. Use detailed monitoring for production systems where quick detection is critical.'],
+    ['How do you troubleshoot a CloudWatch Alarm stuck in INSUFFICIENT_DATA?','Reasons: 1) EC2 is stopped — no metrics being sent, 2) Alarm was just created — waiting for first evaluation period, 3) CloudWatch Agent stopped — no custom metrics, 4) Wrong namespace or dimension in alarm config. Solution: Check if service is running, verify metric exists in CloudWatch console, check IAM permissions.'],
+    ['Explain CloudWatch Logs Insights with an example','Logs Insights is a query engine for CloudWatch Logs. Uses syntax: fields, filter, stats, sort, limit. Example: To find all errors in last hour: "fields @timestamp, @message | filter @message like /ERROR/ | sort @timestamp desc | limit 100". To count errors per minute: "filter @message like /ERROR/ | stats count(*) as errors by bin(1min)".'],
+    ['What is a CloudWatch Metric Filter and when do you use it?','Metric Filter extracts metric data from log data. Use case: Your app logs "OrderCompleted" events. Create Metric Filter with pattern "OrderCompleted" to count orders as a CloudWatch metric. Then create alarm if orders drop to 0 (site broken). This bridges logs and metrics for custom business monitoring.'],
+    ['How does Auto Scaling integrate with CloudWatch?','CloudWatch Alarm monitors EC2 CPU. When alarm triggers (CPU > 80%), it sends action to Auto Scaling Group. Auto Scaling launches new EC2 instances. When CPU drops (< 40%), alarm returns to OK, Scale-In policy removes instances. Best practice: Use Target Tracking (maintain CPU at 50%) — AWS manages scaling automatically.'],
+    ['What is EventBridge and how does it differ from CloudWatch Events?','EventBridge is the evolution of CloudWatch Events — same service with new name and features. Both route events to targets (Lambda, SNS, SQS). EventBridge adds: 1) Partner event sources (Datadog, Zendesk, etc.), 2) Custom event buses, 3) Event archive and replay, 4) Better schema registry. Use EventBridge for all new implementations.'],
+    ['How would you monitor a Lambda function in production?','Setup: 1) Enable CW Metrics — Duration, Errors, Throttles are automatic, 2) Create alarms on Errors > 0 and Throttles > 5, 3) Stream logs to CloudWatch Log Group, 4) Use Logs Insights for error analysis, 5) Enable X-Ray tracing for performance profiling, 6) Set up DLQ for failed async invocations, 7) Monitor ConcurrentExecutions vs account limit.'],
+    ['What is CloudWatch Anomaly Detection?','ML-powered feature that analyzes historical metric data and creates an expected value band. Alarms trigger when metric falls outside the normal range — no fixed threshold needed. Best for metrics with natural patterns (daily/weekly cycles). Example: Website traffic that\'s normally higher on weekdays. Anomaly Detection auto-adjusts for weekends.'],
+    ['Explain Composite Alarms in CloudWatch','Composite Alarms combine multiple alarms using AND/OR/NOT logic. Example: Alert only when CPU is high AND network is high AND error rate is high — reducing false positives. One SNS notification instead of 3 individual alarms. Great for complex systems where one metric alone doesn\'t tell the full story.'],
+    ['How do you estimate CloudWatch costs?','Free tier: Basic EC2 metrics, 10 alarms, 5GB log data ingestion. Paid: Custom metrics $0.30/metric/month, Alarms $0.10/alarm/month, Log storage $0.03/GB, Logs Insights $0.005/GB scanned. Cost optimization: Set appropriate log retention (delete old logs), use metric math instead of custom metrics, delete unused alarms.'],
+    ['What is CloudWatch Container Insights?','Collects metrics from ECS, EKS, Kubernetes on EC2 — CPU, memory, disk, network at container/pod/task level. Also streams logs. Requires Container Insights to be enabled on the cluster. Adds CW Metrics to ContainerInsights namespace. Crucial for debugging containerized applications.'],
+    ['How do you implement a centralized monitoring strategy for multiple AWS accounts?','Use CloudWatch Observability Access Manager (OAM) — create a monitoring account and link source accounts. All metrics and logs from source accounts are visible in the central monitoring account. Create dashboards in monitoring account showing entire organization\'s health. Use cross-account EventBridge for centralized event processing.'],
+  ];
+
+  const qael=document.getElementById('interviewQA');
+  if(qael)qael.innerHTML=qaData.map(([q,a],i)=>`
+    <div style="margin-bottom:14px;border:1px solid var(--border);border-radius:8px;overflow:hidden">
+      <div style="padding:14px 16px;cursor:pointer;background:var(--surface2);display:flex;justify-content:space-between;align-items:center" onclick="toggleQA('iqa${i}')">
+        <div style="font-size:.88rem;font-weight:600;color:var(--ink);padding-right:16px">Q${i+1}. ${q}</div>
+        <span id="iqa${i}arrow" style="color:var(--aws);flex-shrink:0">▼</span>
+      </div>
+      <div id="iqa${i}" style="display:none;padding:14px 16px;font-size:.84rem;color:var(--ink2);line-height:1.8;border-top:1px solid var(--border)">
+        ${a}
+      </div>
+    </div>`).join('');
+
+  const scEl=document.getElementById('scenarioCards');
+  if(scEl)scEl.innerHTML=SCENARIOS.slice(0,2).map((s,i)=>`
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:16px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+        <span style="font-size:1.2rem">${s.icon}</span>
+        <span style="font-size:.9rem;font-weight:700;color:var(--ink)">${s.title}</span>
+        <span style="font-size:.68rem;background:var(--surface3);padding:2px 7px;border-radius:8px;color:var(--ink3)">${s.level}</span>
+      </div>
+      <div style="font-size:.82rem;color:var(--ink3);line-height:1.6;margin-bottom:10px">${s.problem.substring(0,150)}...</div>
+      <button class="btn outline sm" onclick="nav('scenarios',null)">View Full Solution →</button>
+    </div>`).join('');
+}
+
+function toggleQA(id){
+  const el=document.getElementById(id);
+  const arrow=document.getElementById(id+'arrow');
+  const isOpen=el.style.display!=='none';
+  el.style.display=isOpen?'none':'block';
+  if(arrow)arrow.textContent=isOpen?'▼':'▲';
+  if(!isOpen){userData.xp+=5;SU();updateUI();}
+}
+
+// ══════════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════════
+function showToast(msg,type='info'){
+  const c=document.getElementById('toastC');
+  const t=document.createElement('div');
+  t.className=`toast-i ${type}`;
+  t.innerHTML=`<span>${type==='ok'?'✅':type==='warn'?'⚠️':'ℹ️'}</span>${msg}`;
+  c.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(16px)';setTimeout(()=>t.remove(),300);},3000);
+}
+
+// Auto-start if already has user data
+if(userData.name!=='Learner'&&userData.name!==''){
+  document.getElementById('pgLanding').classList.remove('active');
+  document.getElementById('pgApp').classList.add('active');
+  updateUI();
+  nav('dashboard',null);
+}
+</script>
+</body>
+</html>
